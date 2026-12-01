@@ -22,7 +22,7 @@ public class Board {
         return pieceAt(Position.of(x, y));
     }
 
-    Optional<Piece> pieceAt(Position position) {
+    public Optional<Piece> pieceAt(Position position) {
         return Optional.ofNullable(pieces[position.x()][position.y()]);
     }
 
@@ -30,12 +30,8 @@ public class Board {
         return new Board(pieces, currentSide);
     }
 
-    void setPieceAt(Position position, Piece piece) {
+    public void setPieceAt(Position position, Piece piece) {
         pieces[position.x()][position.y()] = piece;
-    }
-
-    public Side getCurrentSide() {
-        return currentSide;
     }
 
     public void setCurrentSide(Side currentSide) {
@@ -53,5 +49,14 @@ public class Board {
             System.arraycopy(source[row], 0, copy[row], 0, COLUMN_COUNT);
         }
         return copy;
+    }
+
+    public void move(Displacement displacement) {
+        // public Optional<Piece> move(Displacement displacement) {
+        // Optional<Piece> result = pieceAt(displacement.target());
+        setPieceAt(displacement.target(), pieceAt(displacement.start())
+            .orElseThrow(() -> new IllegalArgumentException("")));
+        setPieceAt(displacement.start(), null);
+        // return result;
     }
 }

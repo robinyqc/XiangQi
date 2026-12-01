@@ -2,7 +2,7 @@ package org.universe912.demo.match.gameevent;
 
 import org.universe912.demo.board.Board;
 import org.universe912.demo.board.Displacement;
-import org.universe912.demo.board.Move;
+import org.universe912.demo.board.Check;
 
 public class ChessMovedEvent extends GameEvent {
     private final Displacement displacement;
@@ -19,12 +19,12 @@ public class ChessMovedEvent extends GameEvent {
 
     @Override 
     public void run(Board board) {
-        Move.move(board, displacement);
+        board.move(displacement);
     }
 
     @Override 
     public void revert(Board board) {
-        
+        board.move(displacement.rollback());
     }
 
     ChessMovedEvent(Displacement displacement) {

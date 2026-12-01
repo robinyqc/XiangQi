@@ -1,8 +1,15 @@
 package org.universe912.demo.match.gameevent;
 
 import org.universe912.demo.board.Board;
+import org.universe912.demo.board.Position;
+import org.universe912.demo.board.Piece;
+import org.universe912.demo.board.PieceType;
+import org.universe912.demo.board.Side;
 
 public class ChessDiedEvent extends GameEvent {
+    Position position;
+    PieceType pieceType;
+    Side side;
     @Override 
     public boolean isBlocking() {
         return false;
@@ -15,11 +22,11 @@ public class ChessDiedEvent extends GameEvent {
 
     @Override 
     public void run(Board board) {
-        // TODO
+        board.setPieceAt(position, null);
     }
 
     @Override 
     public void revert(Board board) {
-        // TODO
+        board.setPieceAt(position, new Piece(pieceType, side));
     }
 }

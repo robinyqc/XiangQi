@@ -2,16 +2,16 @@ package org.universe912.demo.board;
 
 import java.util.Optional;
 
-public final class CheckMove {
+public final class Check {
     private static final int PALACE_MIN_ROW = 0;
     private static final int PALACE_MAX_ROW = 2;
     private static final int PALACE_MIN_COLUMN = 3;
     private static final int PALACE_MAX_COLUMN = 5;
 
-    private CheckMove() {
+    private Check() {
     }
 
-    public static CheckSignal check(Board board, Displacement displacement) {
+    public static CheckSignal checkMove(Board board, Displacement displacement) {
         if (board == null || displacement == null) {
             throw new IllegalArgumentException("Board and displacement must not be null");
         }
@@ -21,13 +21,13 @@ public final class CheckMove {
 
         Piece movingPiece = board.pieceAt(start).orElseThrow(
                 () -> new IllegalArgumentException("No piece at the starting position"));
-        if (movingPiece.pieceSide != board.currentSide) {
+        if (movingPiece.pieceSide() != board.currentSide) {
             return CheckSignal.WRONG_MOV_SIDE;
         }
 
         Optional<Piece> capturedPiece = board.pieceAt(target);
         if (capturedPiece.isPresent()
-                && capturedPiece.get().pieceSide == movingPiece.pieceSide) {
+                && capturedPiece.get().pieceSide() == movingPiece.pieceSide()) {
             return CheckSignal.WRONG_CAP_SIDE;
         }
         if (!checkPieceMove(board, movingPiece, displacement)) {
@@ -38,7 +38,7 @@ public final class CheckMove {
         movedBoard.setPieceAt(start, null);
         movedBoard.setPieceAt(target, movingPiece);
 
-        if (isGeneralInCheck(movedBoard, movingPiece.pieceSide)) {
+        if (isGeneralInCheck(movedBoard, movingPiece.pieceSide())) {
             return CheckSignal.ILLEGAL_MOVE;
         }
 
@@ -99,12 +99,12 @@ public final class CheckMove {
 
         int deltaX = displacement.deltaX();
         int deltaY = displacement.deltaY();
-        int forward = soldier.pieceSide == Side.RED ? -1 : 1;
+        int forward = soldier.pieceSide() == Side.RED ? -1 : 1;
         if (deltaX == forward && deltaY == 0) {
             return true;
         }
 
-        boolean hasCrossedRiver = soldier.pieceSide == Side.RED
+        boolean hasCrossedRiver = soldier.pieceSide() == Side.RED
                 ? displacement.start().x() <= 4
                 : displacement.start().x() >= 5;
         return hasCrossedRiver && deltaX == 0 && Math.abs(deltaY) == 1;
@@ -124,8 +124,8 @@ public final class CheckMove {
         int absoluteY = Math.abs(displacement.deltaY());
         return absoluteX == 1
                 && absoluteY == 1
-                && isInPalace(advisor.pieceSide, displacement.start())
-                && isInPalace(advisor.pieceSide, displacement.target());
+                && isInPalace(advisor.pieceSide(), displacement.start())
+                && isInPalace(advisor.pieceSide(), displacement.target());
     }
 
     static boolean checkElephantMove(Board board, Displacement displacement) {
@@ -152,7 +152,7 @@ public final class CheckMove {
             return false;
         }
 
-        return elephant.pieceSide == Side.RED
+        return elephant.pieceSide() == Side.RED
                 ? start.x() >= 5 && target.x() >= 5
                 : start.x() <= 4 && target.x() <= 4;
     }
@@ -172,15 +172,15 @@ public final class CheckMove {
         int deltaX = Math.abs(displacement.deltaX());
         int deltaY = Math.abs(displacement.deltaY());
         if (deltaX + deltaY == 1
-                && isInPalace(general.pieceSide, start)
-                && isInPalace(general.pieceSide, target)) {
+                && isInPalace(general.pieceSide(), start)
+                && isInPalace(general.pieceSide(), target)) {
             return true;
         }
 
         Optional<Piece> targetPiece = board.pieceAt(target);
         boolean isFlyingGeneralCapture = targetPiece.isPresent()
-                && targetPiece.get().pieceType == PieceType.GENERAL
-                && targetPiece.get().pieceSide != general.pieceSide
+                && targetPiece.get().pieceType() == PieceType.GENERAL
+                && targetPiece.get().pieceSide() != general.pieceSide()
                 && start.y() == target.y()
                 && countPiecesBetween(board, displacement) == 0;
         return isFlyingGeneralCapture;
@@ -188,7 +188,7 @@ public final class CheckMove {
 
     private static boolean checkPieceMove(
             Board board, Piece piece, Displacement displacement) {
-        return switch (piece.pieceType) {
+        return switch (piece.pieceType()) {
             case CHARIOT -> checkChariotMove(board, displacement);
             case HORSE -> checkHorseMove(board, displacement);
             case CANNON -> checkCannonMove(board, displacement);
@@ -209,7 +209,7 @@ public final class CheckMove {
             for (int column = 0; column < Board.COLUMN_COUNT; column++) {
                 Position source = Position.of(row, column);
                 Piece attacker = board.pieceAt(source).orElse(null);
-                if (attacker == null || attacker.pieceSide == side) {
+                if (attacker == null || attacker.pieceSide() == side) {
                     continue;
                 }
 
@@ -229,8 +229,8 @@ public final class CheckMove {
                 Position position = Position.of(row, column);
                 Piece piece = board.pieceAt(position).orElse(null);
                 if (piece != null
-                        && piece.pieceType == PieceType.GENERAL
-                        && piece.pieceSide == side) {
+                        && piece.pieceType() == PieceType.GENERAL
+                        && piece.pieceSide() == side) {
                     return Optional.of(position);
                 }
             }
@@ -267,7 +267,7 @@ public final class CheckMove {
         return board.pieceAt(displacement.start()).isPresent();
     }
 
-    private static boolean isInPalace(Side side, Position position) {
+    public static boolean isInPalace(Side side, Position position) {
         int minimumRow = side == Side.RED
                 ? Board.ROW_COUNT - 1 - PALACE_MAX_ROW : PALACE_MIN_ROW;
         int maximumRow = side == Side.RED
