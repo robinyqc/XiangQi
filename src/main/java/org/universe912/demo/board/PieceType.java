@@ -12,6 +12,7 @@ public enum PieceType {
     PieceType(int id) {
         this.id = id;
     }
+    public int id() { return id; }
     public PieceType of(int id) {
         return switch(id) {
             case 0->CHARIOT;
