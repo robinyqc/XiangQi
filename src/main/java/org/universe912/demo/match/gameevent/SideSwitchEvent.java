@@ -1,8 +1,25 @@
 package org.universe912.demo.match.gameevent;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.universe912.demo.board.Board;
+import org.universe912.demo.board.Side;
+import org.universe912.demo.match.gameevent.content.SideSwitchEventContent;
+import org.universe912.demo.match.gameevent.proto.GameEvent;
+import org.universe912.demo.match.gameevent.proto.GameEventId;
+import org.universe912.demo.match.gameevent.proto.GameEventType;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity 
+@DiscriminatorValue("4")
 public class SideSwitchEvent extends GameEvent {
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "content", columnDefinition = "TEXT", nullable = false)
+    private SideSwitchEventContent content;
+
     @Override 
     public boolean isBlocking() {
         return false;
@@ -21,5 +38,12 @@ public class SideSwitchEvent extends GameEvent {
     @Override 
     public void revert(Board board) {
         board.switchCurrentSide();
+    }
+
+    protected SideSwitchEvent() {}
+
+    public SideSwitchEvent(GameEventId id, Side fromSide) {
+        super(id);
+        this.content = new SideSwitchEventContent(fromSide);
     }
 }

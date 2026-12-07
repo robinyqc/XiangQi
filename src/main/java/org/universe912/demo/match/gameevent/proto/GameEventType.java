@@ -1,4 +1,4 @@
-package org.universe912.demo.match.gameevent;
+package org.universe912.demo.match.gameevent.proto;
 
 public enum GameEventType {
     GAME_STARTED,
