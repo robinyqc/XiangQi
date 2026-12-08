@@ -37,6 +37,8 @@ public final class XiangQiApplication extends Application {
         ChessDiedEvent.class 
     };
 
+    private static SessionFactory sf;
+
     @Override
     public void start(Stage stage) throws Exception {
         URL viewUrl = Objects.requireNonNull(
@@ -55,7 +57,7 @@ public final class XiangQiApplication extends Application {
             cfg.addAnnotatedClass(entity);
         }
 
-        SessionFactory sf = cfg.buildSessionFactory();
+        sf = cfg.buildSessionFactory();
 
         FXMLLoader loader = new FXMLLoader(viewUrl);
         Scene scene = new Scene(loader.load(), DEFAULT_WIDTH, DEFAULT_HEIGHT);
