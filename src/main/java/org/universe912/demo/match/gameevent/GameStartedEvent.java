@@ -1,6 +1,7 @@
 package org.universe912.demo.match.gameevent;
 
 import org.universe912.demo.board.Board;
+import org.universe912.demo.match.Game;
 import org.universe912.demo.match.gameevent.content.GameStartedEventContent;
 import org.universe912.demo.match.gameevent.proto.GameEvent;
 import org.universe912.demo.match.gameevent.proto.GameEventId;
@@ -38,8 +39,8 @@ public class GameStartedEvent extends GameEvent {
 
     protected GameStartedEvent() {}
 
-    public GameStartedEvent(GameEventId id) {
-        super(id);
+    public GameStartedEvent(Game game, long seq) {
+        super(game, seq);
         this.content = new GameStartedEventContent();
     }
 }

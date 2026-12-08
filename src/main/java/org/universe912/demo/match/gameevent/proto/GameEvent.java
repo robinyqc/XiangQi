@@ -1,14 +1,19 @@
 package org.universe912.demo.match.gameevent.proto;
 
 import org.universe912.demo.board.Board;
+import org.universe912.demo.match.Game;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.DiscriminatorType;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
 
 
@@ -17,6 +22,11 @@ import jakarta.persistence.Table;
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "event_type", discriminatorType = DiscriminatorType.INTEGER)
 public abstract class GameEvent {
+    @MapsId("gameId")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "game_id", referencedColumnName = "id")
+    private Game game;
+
     @EmbeddedId 
     private GameEventId id;
 
@@ -25,8 +35,9 @@ public abstract class GameEvent {
 
     protected GameEvent() {}
     
-    protected GameEvent(GameEventId id) {
-        this.id = id;
+    protected GameEvent(Game game, long seq) {
+        this.game = game;
+        this.id = new GameEventId(game.getId(), seq);
         this.createdAt = System.currentTimeMillis();
     }
     

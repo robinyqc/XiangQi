@@ -7,6 +7,7 @@ import org.universe912.demo.board.Piece;
 import org.universe912.demo.board.PieceType;
 import org.universe912.demo.board.Position;
 import org.universe912.demo.board.Side;
+import org.universe912.demo.match.Game;
 import org.universe912.demo.match.gameevent.content.ChessDiedEventContent;
 import org.universe912.demo.match.gameevent.proto.GameEvent;
 import org.universe912.demo.match.gameevent.proto.GameEventId;
@@ -45,8 +46,8 @@ public class ChessDiedEvent extends GameEvent {
 
     protected ChessDiedEvent() {}
 
-    public ChessDiedEvent(GameEventId id, Position position, PieceType pieceType, Side side) {
-        super(id);
+    public ChessDiedEvent(Game game, long seq, Position position, PieceType pieceType, Side side) {
+        super(game, seq);
         this.content = new ChessDiedEventContent(position, pieceType, side);
     }
 }

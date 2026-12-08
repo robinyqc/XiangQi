@@ -4,6 +4,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.universe912.demo.board.Board;
 import org.universe912.demo.board.Side;
+import org.universe912.demo.match.Game;
 import org.universe912.demo.match.gameevent.content.GameEndedEventContent;
 import org.universe912.demo.match.gameevent.proto.GameEvent;
 import org.universe912.demo.match.gameevent.proto.GameEventId;
@@ -38,8 +39,8 @@ public class GameEndedEvent extends GameEvent {
 
     protected GameEndedEvent() {}
 
-    public GameEndedEvent(GameEventId id, Side winSide) {
-        super(id);
+    public GameEndedEvent(Game game, long seq, Side winSide) {
+        super(game, seq);
         this.content = new GameEndedEventContent(winSide);
     }
 }

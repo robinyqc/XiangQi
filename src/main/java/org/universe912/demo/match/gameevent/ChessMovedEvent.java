@@ -4,6 +4,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.universe912.demo.board.Board;
 import org.universe912.demo.board.Displacement;
+import org.universe912.demo.match.Game;
 import org.universe912.demo.match.gameevent.content.ChessMovedEventContent;
 import org.universe912.demo.match.gameevent.proto.GameEvent;
 import org.universe912.demo.match.gameevent.proto.GameEventId;
@@ -42,8 +43,8 @@ public class ChessMovedEvent extends GameEvent {
 
     protected ChessMovedEvent() {}
 
-    public ChessMovedEvent(GameEventId id, Displacement displacement) {
-        super(id);
+    public ChessMovedEvent(Game game, long seq, Displacement displacement) {
+        super(game, seq);
         this.content = new ChessMovedEventContent(displacement);
     }
 }

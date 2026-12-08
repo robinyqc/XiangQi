@@ -4,6 +4,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.universe912.demo.board.Board;
 import org.universe912.demo.board.Side;
+import org.universe912.demo.match.Game;
 import org.universe912.demo.match.gameevent.content.SideSwitchEventContent;
 import org.universe912.demo.match.gameevent.proto.GameEvent;
 import org.universe912.demo.match.gameevent.proto.GameEventId;
@@ -42,8 +43,8 @@ public class SideSwitchEvent extends GameEvent {
 
     protected SideSwitchEvent() {}
 
-    public SideSwitchEvent(GameEventId id, Side fromSide) {
-        super(id);
+    public SideSwitchEvent(Game game, long seq, Side fromSide) {
+        super(game, seq);
         this.content = new SideSwitchEventContent(fromSide);
     }
 }
