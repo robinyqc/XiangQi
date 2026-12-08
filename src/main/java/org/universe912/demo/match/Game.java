@@ -1,15 +1,19 @@
 package org.universe912.demo.match;
 
+import org.hibernate.SessionFactory;
+import org.universe912.demo.board.Board;
+import org.universe912.demo.match.gameevent.proto.GameEvent;
+
 import jakarta.persistence.Column;
-import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
 
 @Entity
@@ -17,6 +21,7 @@ import jakarta.persistence.Table;
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public class Game {
     @Id 
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private long Id;
 
@@ -25,9 +30,52 @@ public class Game {
     private User user;
 
     @Column(name = "is_finished")
-    private boolean isFinished;
+    private boolean isFinished = false;
 
     public long getId() {
         return this.Id;
+    }
+
+    protected Game() {}
+
+    public Game(User user) {
+        this.user = user;
+    }
+
+    public long persist(SessionFactory sf) {
+        return sf.fromTransaction(session -> {
+            session.persist(this);
+            return this.getId();
+        });
+    }
+
+    public static Game[] listGames(SessionFactory sf, long userId) {
+        return sf.fromTransaction(session -> {
+            var cb = session.getCriteriaBuilder();
+            var query = cb.createQuery(Game.class);
+            var game = query.from(Game.class);
+
+            query.select(game)
+                 .where(cb.equal(game.get("user").get("id"), userId));
+
+            return session.createSelectionQuery(query).getResultList().toArray(new Game[]{});
+        });
+    }
+
+    public static Board loadsFromDatabase(SessionFactory sf, long gameId) {
+        GameEvent[] gameEvents = GameEvent.loadsEventFromDataBase(sf, gameId);
+
+        Board board = new Board();
+
+        for (GameEvent gameEvent: gameEvents ) {
+            gameEvent.run(board);
+        }
+
+        return board;
+    }
+
+    public static Board loadsFromFile() {
+        // TODO
+        return null;
     }
 }

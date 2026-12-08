@@ -1,5 +1,7 @@
 package org.universe912.demo.match.gameevent.proto;
 
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.universe912.demo.board.Board;
 import org.universe912.demo.match.Game;
 
@@ -40,6 +42,10 @@ public abstract class GameEvent {
         this.id = new GameEventId(game.getId(), seq);
         this.createdAt = System.currentTimeMillis();
     }
+
+    public long getSeq() {
+        return this.id.seq();
+    }
     
     public abstract void run(Board board);
 
@@ -48,4 +54,30 @@ public abstract class GameEvent {
     public abstract GameEventType eventType();
 
     public abstract boolean isBlocking();
+
+    public long persist(SessionFactory sf) {
+        return sf.fromTransaction(session -> {
+            session.persist(this);
+            return this.getSeq();
+        });
+    }
+
+    public long persist(Session session) {
+        session.persist(this);
+        return this.getSeq();
+    }
+
+    public static GameEvent[] loadsEventFromDataBase(SessionFactory sf, long gameId) {
+        return sf.fromTransaction(session -> {
+            var cb = session.getCriteriaBuilder();
+            var query = cb.createQuery(GameEvent.class);
+            var gameEvent = query.from(GameEvent.class);
+
+            query.select(gameEvent)
+                 .where(cb.equal(gameEvent.get("id").get("gameId").get("id"), gameId))
+                 .orderBy(cb.asc(gameEvent.get("id").get("seq")));
+                
+            return session.createSelectionQuery(query).getResultList().toArray(new GameEvent[]{});
+        });
+    }
 }

@@ -18,6 +18,11 @@ public class Board {
         this(source.pieces, currentSide);
     }
 
+    public Board() {
+        this.pieces = new Piece[ROW_COUNT][COLUMN_COUNT];
+        this.currentSide = Side.RED;
+    }
+
     public Optional<Piece> pieceAt(int x, int y) {
         return pieceAt(Position.of(x, y));
     }

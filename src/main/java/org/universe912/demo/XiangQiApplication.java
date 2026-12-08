@@ -8,6 +8,7 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 import org.universe912.demo.match.Game;
+import org.universe912.demo.match.User;
 import org.universe912.demo.match.gameevent.ChessDiedEvent;
 import org.universe912.demo.match.gameevent.ChessMovedEvent;
 import org.universe912.demo.match.gameevent.GameEndedEvent;
@@ -26,6 +27,7 @@ public final class XiangQiApplication extends Application {
     private static final double DEFAULT_HEIGHT = 720;
 
     private static final Class<?>[] ENTITY_OBJECTS = new Class<?>[] { 
+        User.class,
         Game.class,
         GameEvent.class, 
         GameStartedEvent.class,
@@ -54,7 +56,6 @@ public final class XiangQiApplication extends Application {
         }
 
         SessionFactory sf = cfg.buildSessionFactory();
-        Session session = sf.openSession();
 
         FXMLLoader loader = new FXMLLoader(viewUrl);
         Scene scene = new Scene(loader.load(), DEFAULT_WIDTH, DEFAULT_HEIGHT);

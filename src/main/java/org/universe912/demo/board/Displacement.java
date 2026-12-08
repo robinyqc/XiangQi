@@ -1,14 +1,15 @@
 package org.universe912.demo.board;
 
-public final class Displacement {
-    private final Position start;
-    private final Position target;
+
+public record Displacement(Position start, Position target) {
 
     public Displacement(int xInit, int yInit, int xFinal, int yFinal) {
         this(Position.of(xInit, yInit), Position.of(xFinal, yFinal));
     }
 
-    public Displacement(Position start, Position target) {
+    public Displacement(
+        Position start, 
+        Position target) {
         if (start == null || target == null) {
             throw new IllegalArgumentException("Move positions must not be null");
         }
@@ -23,14 +24,6 @@ public final class Displacement {
 
     public Displacement rollback() {
         return new Displacement(target.x(), target.y(), start.x(), start.y());
-    }
-
-    Position start() {
-        return start;
-    }
-
-    Position target() {
-        return target;
     }
 
     int deltaX() {

@@ -4,7 +4,6 @@ import org.universe912.demo.board.Board;
 import org.universe912.demo.match.Game;
 import org.universe912.demo.match.gameevent.content.GameStartedEventContent;
 import org.universe912.demo.match.gameevent.proto.GameEvent;
-import org.universe912.demo.match.gameevent.proto.GameEventId;
 import org.universe912.demo.match.gameevent.proto.GameEventType;
 
 import jakarta.persistence.Column;
