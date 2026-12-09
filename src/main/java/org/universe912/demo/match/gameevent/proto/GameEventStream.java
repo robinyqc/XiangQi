@@ -1,0 +1,98 @@
+package org.universe912.demo.match.gameevent.proto;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+
+import org.universe912.demo.board.Board;
+import org.universe912.demo.match.Game;
+
+public class GameEventStream {
+    private ArrayList<GameEvent> gameEvents;
+    private int cursor;
+
+    public GameEventStream(GameEvent[] gameEvents) {
+        this.gameEvents = new ArrayList<GameEvent>(Arrays.asList(gameEvents));
+        this.cursor = 0;
+    }
+
+    public void newEvent(GameEvent gameEvent) {
+        gameEvents.add(gameEvent);
+    }
+
+    public GameEvent pop(Board board) {
+        if (gameEvents.size() != cursor) {
+            // TODO: Throw IllegalIndeexUndoException
+            return null;
+        }
+        cursor--;
+        GameEvent rme = gameEvents.removeLast();
+        rme.revert(board);
+        return rme;
+    }
+
+    public GameEvent[] popUntilBlockingEvent(Board board) {
+        if (gameEvents.size() != cursor) {
+            // TODO: Throw IllegalIndeexUndoException
+            return null;
+        }
+        
+        ArrayList<GameEvent> gameEvents = new ArrayList<>();
+
+        while (cursor > 0) {
+            GameEvent ge = gameEvents.getLast();
+            if (ge.isBlocking()) {
+                break;
+            }
+            ge.revert(board);
+            gameEvents.add(gameEvents.removeLast());
+        }
+
+        return gameEvents.toArray(new GameEvent[]{});
+    }
+
+    public void stepForward(Board board) {
+        if (gameEvents.size() == cursor) {
+            // TODO: Throw Exception
+            return;
+        }
+        gameEvents.get(cursor)
+                  .run(board);
+        cursor++;
+    }
+
+    public void stepBackward(Board board) {
+        if (cursor == 0) {
+            // TODO: Throw Exception
+        }
+        gameEvents.get(cursor)
+                  .run(board);
+        cursor--;
+    }
+
+    public void stepForwardUntilBlockingEvent(Board board) {
+        while (cursor < gameEvents.size()) {
+            GameEvent ge = gameEvents.get(cursor);
+            ge.run(board);
+
+            cursor++;
+
+            if (ge.isBlocking()) {
+                break;
+            }
+        }
+    }
+    
+    // Should Remember to stepBackward() first to avoid this function to stop at the current blocking event forever
+    public void stepBackwardUntilBlockingEvent(Board board) {
+        while (cursor > 0) {
+            GameEvent ge = gameEvents.get(cursor-1);
+            if (ge.isBlocking()) {
+                break;
+            }
+            
+            ge.revert(board);
+            
+            cursor--;
+        }
+    }
+}
