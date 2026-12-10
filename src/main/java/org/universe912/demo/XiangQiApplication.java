@@ -8,13 +8,13 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 import org.universe912.demo.match.Game;
-import org.universe912.demo.match.User;
 import org.universe912.demo.match.gameevent.ChessDiedEvent;
 import org.universe912.demo.match.gameevent.ChessMovedEvent;
 import org.universe912.demo.match.gameevent.GameEndedEvent;
 import org.universe912.demo.match.gameevent.GameStartedEvent;
 import org.universe912.demo.match.gameevent.SideSwitchEvent;
 import org.universe912.demo.match.gameevent.proto.GameEvent;
+import org.universe912.demo.match.user.User;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -37,7 +37,7 @@ public final class XiangQiApplication extends Application {
         ChessDiedEvent.class 
     };
 
-    private static SessionFactory sf;
+    public static SessionFactory sf;
 
     @Override
     public void start(Stage stage) throws Exception {

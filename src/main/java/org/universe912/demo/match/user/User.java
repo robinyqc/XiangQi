@@ -1,10 +1,15 @@
-package org.universe912.demo.match;
+package org.universe912.demo.match.user;
 
 import java.sql.SQLException;
 
 import org.hibernate.JDBCException;
+import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+import org.universe912.demo.match.user.exceptions.UserDuplicateException;
+import org.universe912.demo.match.user.exceptions.UserException;
+import org.universe912.demo.match.user.exceptions.UserNotFoundException;
+import org.universe912.demo.match.user.exceptions.UserPasswordWrongException;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -38,7 +43,6 @@ public class User {
     }
 
     public long persist(SessionFactory sf) {
-        // TODO: Implement Duplicate Username Check
         return sf.fromTransaction(session -> {
             session.persist(this);
             return this.getId();
@@ -57,7 +61,7 @@ public class User {
         return ae.matches(inputPassword, passwordHash);
     }
 
-    public User register(SessionFactory sf, String username, String password) {
+    public static User register(SessionFactory sf, String username, String password) throws UserException {
         // Check username duplication
         if (
             sf.fromTransaction(session -> {
@@ -71,8 +75,7 @@ public class User {
                 return (session.createSelectionQuery(query).getResultCount() > 0);
             })
         ) {
-            // TODO: username duplicate, throw exception
-            return null;
+            throw new UserDuplicateException("Duplicate User");
         };
         
         // Get enctryped password
@@ -82,5 +85,37 @@ public class User {
         user.persist(sf);
 
         return user;
+    }
+
+    public static User login(SessionFactory sf, String username, String password) throws UserException {
+        User user = sf.fromTransaction(session -> {
+            var cb = session.getCriteriaBuilder();
+            var query = cb.createQuery(User.class);
+            var user1 = query.from(User.class);
+
+            query.select(user1)
+                 .where(cb.equal(user1.get("username"), username));
+
+            User[] users = session.createSelectionQuery(query).getResultList().toArray(new User[]{});
+
+            if (users.length == 0) {
+                return null;
+            }
+
+            return users[0];
+        });
+
+        // User Not Found
+        if (user == null) {
+            throw new UserNotFoundException("User Not Found");
+        }
+
+        if (
+            user.checkPassword(password)
+        ) {
+            return user;
+        } else {
+            throw new UserPasswordWrongException("Wrong Password");
+        }
     }
 }

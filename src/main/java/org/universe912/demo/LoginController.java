@@ -1,6 +1,7 @@
 package org.universe912.demo;
 
-import org.universe912.demo.match.User;
+import org.universe912.demo.match.user.User;
+
 import javafx.fxml.FXML;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
@@ -59,18 +60,22 @@ public class LoginController {
     }
 
     @FXML
-    private void handleLogin() {
+    private void handleLogin() throws Exception {
         String username = getUsername();
         String password = getPassword();
         boolean isCorrectAccount = false;
         if (isLogin) {
-            
+            User user = User.login(XiangQiApplication.sf, username, password);
+            // TODO: Post login
         }
         else {
             String confirm = getConfirmation();
             if (confirm == password) {
                 isCorrectAccount = true;
             }
+
+            User user = User.register(XiangQiApplication.sf, username, password);
+            // TODO: Post Register
         }
         if (isCorrectAccount) {
             errorInfo.setVisible(false);
