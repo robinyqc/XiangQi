@@ -56,4 +56,31 @@ public class User {
 
         return ae.matches(inputPassword, passwordHash);
     }
+
+    public User register(SessionFactory sf, String username, String password) {
+        // Check username duplication
+        if (
+            sf.fromTransaction(session -> {
+                var cb = session.getCriteriaBuilder();
+                var query = cb.createQuery(User.class);
+                var user = query.from(User.class);
+
+                query.select(user)
+                    .where(cb.equal(user.get("username"), username));
+
+                return (session.createSelectionQuery(query).getResultCount() > 0);
+            })
+        ) {
+            // TODO: username duplicate, throw exception
+            return null;
+        };
+        
+        // Get enctryped password
+        String encryptedPassword = getPassswordHash(password);
+
+        User user = new User(username, encryptedPassword);
+        user.persist(sf);
+
+        return user;
+    }
 }
