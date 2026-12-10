@@ -1,0 +1,68 @@
+package org.universe912.demo;
+
+import org.universe912.demo.match.User;
+import javafx.fxml.FXML;
+import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.control.Button;
+import javafx.scene.control.TextField;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.control.PasswordField;
+
+public class LoginController {
+
+    @FXML private VBox loginTab;
+    @FXML private VBox registerTab;
+    @FXML private TextField usernameField;
+    @FXML private PasswordField passwordField;
+    @FXML private PasswordField confirmField;
+    
+    // 假设你下面有这个容器和按钮
+    @FXML private HBox confirmHBox; 
+    @FXML private Button btnLogin;
+
+    private boolean isLogin = true;
+
+    @FXML
+    private void switchToLogin(MouseEvent event) {
+        loginTab.getStyleClass().setAll("tab-item-selected");
+        registerTab.getStyleClass().setAll("tab-item-unselected");
+
+        confirmHBox.setVisible(false);
+        confirmHBox.setManaged(false);
+        isLogin = true;
+        btnLogin.setText("登录");
+    }
+
+    @FXML
+    private void switchToRegister(MouseEvent event) {
+        loginTab.getStyleClass().setAll("tab-item-unselected");
+        registerTab.getStyleClass().setAll("tab-item-selected");
+
+        confirmHBox.setVisible(true);
+        confirmHBox.setManaged(true);
+        isLogin = false;
+        btnLogin.setText("注册并登录");
+    }
+
+    private String getUsername() {
+        return usernameField.getText();
+    }
+    private String getPassword() {
+        return passwordField.getText();
+    }
+    private String getConfirmation() {
+        return confirmField.getText();
+    }
+
+    @FXML
+    private void handleLogin() {
+        if (isLogin) {
+            System.out.println("1" + getUsername() + getPassword());
+        }
+        else {
+            System.out.println("2" + getUsername() + getPassword() + getConfirmation());
+        }
+    }
+}

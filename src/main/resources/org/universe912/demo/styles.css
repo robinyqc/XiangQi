@@ -61,3 +61,27 @@
 .primary-button:pressed {
     -fx-background-color: #7f251f;
 }
+
+/* --- Tab 栏基础样式 --- */
+.tab-item-unselected .tab-label {
+    -fx-text-fill: #666666; /* 未选中灰色 */
+    -fx-font-size: 16px;
+    -fx-cursor: hand; /* 鼠标放上去变小手 */
+}
+
+.tab-item-selected .tab-label {
+    -fx-text-fill: #B55951; /* 选中红色（图片里的颜色） */
+    -fx-font-size: 16px;
+    -fx-cursor: hand;
+}
+
+/* --- 底线 Region 的样式 --- */
+/* 默认情况下，底线是透明的（隐藏） */
+.tab-line {
+    -fx-background-color: transparent;
+}
+
+/* 当父容器 VBox 拥有 tab-item-selected 类时，底下的 Region 变红 */
+.tab-item-selected .tab-line {
+    -fx-background-color: #B55951; 
+}
