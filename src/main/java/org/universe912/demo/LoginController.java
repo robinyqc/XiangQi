@@ -9,6 +9,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.control.PasswordField;
+import javafx.scene.text.Text;
 
 public class LoginController {
 
@@ -21,6 +22,7 @@ public class LoginController {
     // 假设你下面有这个容器和按钮
     @FXML private HBox confirmHBox; 
     @FXML private Button btnLogin;
+    @FXML private Text errorInfo;
 
     private boolean isLogin = true;
 
@@ -58,11 +60,23 @@ public class LoginController {
 
     @FXML
     private void handleLogin() {
+        String username = getUsername();
+        String password = getPassword();
+        boolean isCorrectAccount = false;
         if (isLogin) {
-            System.out.println("1" + getUsername() + getPassword());
+            
         }
         else {
-            System.out.println("2" + getUsername() + getPassword() + getConfirmation());
+            String confirm = getConfirmation();
+            if (confirm == password) {
+                isCorrectAccount = true;
+            }
+        }
+        if (isCorrectAccount) {
+            errorInfo.setVisible(false);
+        }
+        else {
+            errorInfo.setVisible(true);
         }
     }
 }
