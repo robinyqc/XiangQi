@@ -180,7 +180,7 @@ public class GameBarController {
     // 调用这个函数的时候已经保证了已选存档。
     @FXML private void confirmNewName() {
         String newName = newNameField.getText();
-        if (newName == null || newName == "") {
+        if (newName == null || newName.isEmpty()) {
             Alert alert = new Alert(AlertType.INFORMATION);
             alert.setTitle("注意");
             alert.setHeaderText("新名字不能为空");
