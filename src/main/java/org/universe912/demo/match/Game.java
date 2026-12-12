@@ -30,8 +30,17 @@ public class Game {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "is_finished")
+    @Column(name = "is_finished", nullable = false)
     private boolean isFinished = false;
+
+    @Column(name = "name", nullable = false)
+    private String name;
+
+    @Column(name = "created_at", nullable = false)
+    private long createdAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private long updatedAt;
 
     public long getId() {
         return this.Id;
@@ -39,8 +48,23 @@ public class Game {
 
     protected Game() {}
 
-    public Game(User user) {
+    public Game(User user, String name) {
         this.user = user;
+        this.name = name;
+        this.createdAt = System.currentTimeMillis();
+        this.updatedAt = this.createdAt;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public long getCreatedAt() {
+        return this.createdAt;
+    }
+
+    public long getUpdatedAt() {
+        return this.updatedAt;
     }
 
     public long persist(SessionFactory sf) {

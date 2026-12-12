@@ -216,10 +216,21 @@ public class GameBarController {
         // saveData.add(new SaveInfo("bebe", 4, LocalDateTime.now()));
         // saveData.add(new SaveInfo("你好", 2, LocalDateTime.now()));
         // saveData.add(new SaveInfo("rua", 3, LocalDateTime.now()));
+        // saveTable.setItems(saveData);
+        // saveTable.getSelectionModel().clearSelection();
+        // loadPane.setVisible(true);
+        // 记得观察 newNameVBox 第二次打开时是否隐藏。
+        onResult.accept(GameBarResult.LOAD_LIST);
+    }
+
+    void showSaves(SaveInfo[] saves) {
+        saveData = FXCollections.observableArrayList(saves);
         saveTable.setItems(saveData);
         saveTable.getSelectionModel().clearSelection();
+
+        setSaveCountWhenLoading(saveData.size());
+
         loadPane.setVisible(true);
-        // 记得观察 newNameVBox 第二次打开时是否隐藏。
     }
 
     @FXML private void diyNewGame() {
