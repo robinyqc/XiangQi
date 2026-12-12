@@ -203,7 +203,8 @@ public class GameBarController {
     @FXML private void deleteCurrentSave() {
         var saveInfo = saveTable.getSelectionModel().getSelectedItem();
         if (saveInfo != null) {
-            // TODO: 删除
+            saveInfo.removeGame();
+            // Removed from DB, unsure in java
         }
         else {
             Alert alert = new Alert(AlertType.INFORMATION);
