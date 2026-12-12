@@ -49,7 +49,7 @@ final class AppFlow {
     private void onLogin(User user) {
         this.currentUser = user;
         gameBarController.setUsernameWhenLoading(user.getUsername());
-        gameBarController.setSaveCountWhenLoading(1);
+        gameBarController.setSaveCountWhenLoading(Game.countGames(sf, user.getId()));
         stage.setScene(gameBarScene);
     }
 

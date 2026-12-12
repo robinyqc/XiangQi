@@ -63,6 +63,19 @@ public class Game {
         });
     }
 
+    public static long countGames(SessionFactory sf, long userId) {
+        return sf.fromTransaction(session -> {
+            var cb = session.getCriteriaBuilder();
+            var query = cb.createQuery(Game.class);
+            var game = query.from(Game.class);
+
+            query.select(game)
+                .where(cb.equal(game.get("user").get("id"), userId));
+
+            return session.createSelectionQuery(query).getResultCount();
+        });
+}
+
     public static Board loadsFromDatabase(SessionFactory sf, long gameId) {
         GameEvent[] gameEvents = GameEvent.loadsEventFromDataBase(sf, gameId);
 

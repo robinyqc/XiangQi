@@ -74,7 +74,6 @@ public class LoginController {
         if (isLogin) {
             User user = User.login(XiangQiApplication.sf, username, password);
             onResult.accept(user);
-            // TODO: Post login
         }
         else {
             String confirm = getConfirmation();
@@ -85,7 +84,6 @@ public class LoginController {
             User user = User.register(XiangQiApplication.sf, username, password);
 
             onResult.accept(user);
-            // TODO: Post Register
         }
         if (isCorrectAccount) {
             errorInfo.setVisible(false);

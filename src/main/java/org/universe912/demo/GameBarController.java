@@ -75,7 +75,7 @@ public class GameBarController {
     public void setUsernameWhenLoading(String usernameWhenLoading) {
         this.usernameWhenLoading.setText(usernameWhenLoading);
     }
-    public void setSaveCountWhenLoading(int saveCount) {
+    public void setSaveCountWhenLoading(long saveCount) {
         this.saveCountWhenLoading.setText(String.valueOf(saveCount));
     }
 
