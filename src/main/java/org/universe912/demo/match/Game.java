@@ -30,8 +30,17 @@ public class Game {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "is_finished")
+    @Column(name = "is_finished", nullable = false)
     private boolean isFinished = false;
+
+    @Column(name = "name", nullable = false)
+    private String name;
+
+    @Column(name = "created_at", nullable = false)
+    private long createdAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private long updatedAt;
 
     public long getId() {
         return this.Id;
@@ -39,8 +48,23 @@ public class Game {
 
     protected Game() {}
 
-    public Game(User user) {
+    public Game(User user, String name) {
         this.user = user;
+        this.name = name;
+        this.createdAt = System.currentTimeMillis();
+        this.updatedAt = this.createdAt;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public long getCreatedAt() {
+        return this.createdAt;
+    }
+
+    public long getUpdatedAt() {
+        return this.updatedAt;
     }
 
     public long persist(SessionFactory sf) {
@@ -62,6 +86,19 @@ public class Game {
             return session.createSelectionQuery(query).getResultList().toArray(new Game[]{});
         });
     }
+
+    public static long countGames(SessionFactory sf, long userId) {
+        return sf.fromTransaction(session -> {
+            var cb = session.getCriteriaBuilder();
+            var query = cb.createQuery(Game.class);
+            var game = query.from(Game.class);
+
+            query.select(game)
+                .where(cb.equal(game.get("user").get("id"), userId));
+
+            return session.createSelectionQuery(query).getResultCount();
+        });
+}
 
     public static Board loadsFromDatabase(SessionFactory sf, long gameId) {
         GameEvent[] gameEvents = GameEvent.loadsEventFromDataBase(sf, gameId);

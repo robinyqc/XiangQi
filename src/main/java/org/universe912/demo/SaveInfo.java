@@ -1,34 +1,60 @@
 package org.universe912.demo;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Arrays;
+import java.util.List;
+
+import org.universe912.demo.match.Game;
 
 // TODO: SaveInfo
 public class SaveInfo {
     private String name;
-    private int id;
+    private long id;
     private LocalDateTime time;
-    
-    public SaveInfo(String name, int id, LocalDateTime time) {
+
+    public SaveInfo(String name, long id, LocalDateTime time) {
         this.name = name;
         this.id = id;
         this.time = time;
     }
+
     public void setName(String name) {
         this.name = name;
     }
+
     public void setId(int id) {
         this.id = id;
     }
+
     public void setTime(LocalDateTime time) {
         this.time = time;
     }
+
     public String getName() {
         return name;
     }
-    public int getId() {
+
+    public long getId() {
         return id;
     }
+
     public LocalDateTime getTime() {
         return time;
+    }
+
+    public static SaveInfo fromGame(Game game) {
+        return new SaveInfo(
+            game.getName(),
+            game.getId(),
+            LocalDateTime.ofInstant(Instant.ofEpochMilli(game.getUpdatedAt()), ZoneId.systemDefault())
+        );
+    }
+
+    public static SaveInfo[] batchFromGame(Game[] games) {
+        return Arrays.stream(games)
+                     .map(SaveInfo::fromGame)
+                     .toArray(SaveInfo[]::new);
     }
 }

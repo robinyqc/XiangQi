@@ -49,20 +49,34 @@ final class AppFlow {
     private void onLogin(User user) {
         this.currentUser = user;
         gameBarController.setUsernameWhenLoading(user.getUsername());
-        gameBarController.setSaveCountWhenLoading(1);
+        gameBarController.setSaveCountWhenLoading(Game.countGames(sf, user.getId()));
         stage.setScene(gameBarScene);
     }
 
     private void onGameBar(GameBarResult result) {
         try {
-            if (result == GameBarResult.GAME) {
-                startGame(gameBarController.selectedSave());
-            } else {
-                openDiyWindow();
+            switch (result) {
+                case GameBarResult.GAME -> {
+                    startGame(gameBarController.selectedSave());
+                }
+                case GameBarResult.DIY -> {
+                    openDiyWindow();
+                }
+                case GameBarResult.LOAD_LIST -> {
+                    loadSaveList();
+                }
             }
         } catch (Exception e) {
             showError(e);
         }
+    }
+
+    private void loadSaveList() {
+        Game[] games = Game.listGames(sf, currentUser.getId());
+        
+        SaveInfo[] saves = SaveInfo.batchFromGame(games);
+
+        gameBarController.showSaves(saves);
     }
 
     private void startGame(SaveInfo save) throws Exception { System.err.println("OK!"); }
