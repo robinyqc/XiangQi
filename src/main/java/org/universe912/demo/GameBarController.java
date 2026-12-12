@@ -124,8 +124,7 @@ public class GameBarController {
         loadSaveAndStart(SaveInfo.fromGame(game));
     }
 
-    // TODO: initialize
-    public void initializeLoader() {
+    public void initialize() {
         saveNameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
         saveIDColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         saveTimeColumn.setCellValueFactory(new PropertyValueFactory<>("time"));

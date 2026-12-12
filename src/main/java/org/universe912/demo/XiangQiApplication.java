@@ -150,7 +150,6 @@ public final class XiangQiApplication extends Application {
         Scene gameBarScene = new Scene(gameBarLoader.load(), DEFAULT_WIDTH, DEFAULT_HEIGHT);
         GameBarController gameBarController = gameBarLoader.getController();
         gameBarScene.getStylesheets().add(stylesheet.toExternalForm());
-        gameBarController.initializeLoader();
         
         stage.setTitle("中国象棋 · XiangQi");
         stage.setMinWidth(720);
