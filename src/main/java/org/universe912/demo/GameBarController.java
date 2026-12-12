@@ -197,8 +197,7 @@ public class GameBarController {
         else {
             var saveInfo = saveTable.getSelectionModel().getSelectedItem();
             saveInfo.setName(newName);
-            // TODO: 在后端设置存档newName
-            // 应该不能重名
+            saveInfo.updateGameName(newName);
         }
     }
     @FXML private void deleteCurrentSave() {

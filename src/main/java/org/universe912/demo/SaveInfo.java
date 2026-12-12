@@ -14,14 +14,26 @@ public class SaveInfo {
     private long id;
     private LocalDateTime time;
 
-    public SaveInfo(String name, long id, LocalDateTime time) {
+    private Game game;
+
+    public SaveInfo(String name, long id, LocalDateTime time, Game game) {
         this.name = name;
         this.id = id;
         this.time = time;
+        this.game = game;
     }
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public void updateGameName(String name) {
+        game.setName(name);
+        game.update(XiangQiApplication.sf);
+    }
+
+    public void removeGame() {
+        game.delete(XiangQiApplication.sf);
     }
 
     public void setId(int id) {
@@ -48,7 +60,8 @@ public class SaveInfo {
         return new SaveInfo(
             game.getName(),
             game.getId(),
-            LocalDateTime.ofInstant(Instant.ofEpochMilli(game.getUpdatedAt()), ZoneId.systemDefault())
+            LocalDateTime.ofInstant(Instant.ofEpochMilli(game.getUpdatedAt()), ZoneId.systemDefault()),
+            game
         );
     }
 

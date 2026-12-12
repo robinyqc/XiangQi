@@ -112,6 +112,32 @@ public class Game {
         return board;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void update(SessionFactory sf) {
+        sf.inTransaction(session -> {
+            session.merge(this);
+        });
+    }
+
+    public void delete(SessionFactory sf) {
+        sf.inTransaction(session -> {
+            Game game = session.find(Game.class, this.getId());
+
+            if (game == null) return;
+
+            session.createMutationQuery(
+                "delete from GameEvent e where e.id.gameId = :gameId"
+            )
+            .setParameter("gameId", this.getId())
+            .executeUpdate();
+
+            session.remove(game);
+        });
+    }
+
     public static Board loadsFromFile() {
         // TODO
         return null;

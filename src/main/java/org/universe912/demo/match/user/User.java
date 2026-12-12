@@ -49,6 +49,12 @@ public class User {
         });
     }
 
+    public void update(SessionFactory sf) {
+        sf.inTransaction(session -> {
+            session.merge(this);
+        });
+    }
+
     public static String getPassswordHash(String rawPassword) {
         Argon2PasswordEncoder ae = new Argon2PasswordEncoder(16, 32, 1, 6000, 32);
 
