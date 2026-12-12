@@ -24,6 +24,7 @@ import java.time.LocalDateTime;
 import java.util.function.Consumer;
 
 import org.universe912.demo.SaveInfo;
+import org.universe912.demo.match.Game;
 
 public class GameBarController {
 
@@ -112,9 +113,15 @@ public class GameBarController {
     }
 
     @FXML private void gameStart() {
-        // TODO: 分配ID
-        SaveInfo saveInfo = new SaveInfo(newNameField.getText(), 1, LocalDateTime.now());
-        loadSaveAndStart(saveInfo);
+        onResult.accept(GameBarResult.NEW_GAME);
+    }
+
+    public String askSaveName() {
+        return newNameField.getText();
+    }
+
+    public void startGameHook(Game game) {
+        loadSaveAndStart(SaveInfo.fromGame(game));
     }
 
     // TODO: initialize
@@ -210,7 +217,6 @@ public class GameBarController {
 
 
     @FXML private void loadGame() {
-        // TODO: update saveData
         // saveData = FXCollections.observableArrayList();
         // saveData.add(new SaveInfo("haha", 1, LocalDateTime.now()));
         // saveData.add(new SaveInfo("bebe", 4, LocalDateTime.now()));

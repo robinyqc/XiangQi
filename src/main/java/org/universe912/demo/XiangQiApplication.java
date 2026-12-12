@@ -56,14 +56,17 @@ final class AppFlow {
     private void onGameBar(GameBarResult result) {
         try {
             switch (result) {
-                case GameBarResult.GAME -> {
+                case GAME -> {
                     startGame(gameBarController.selectedSave());
                 }
-                case GameBarResult.DIY -> {
+                case DIY -> {
                     openDiyWindow();
                 }
-                case GameBarResult.LOAD_LIST -> {
+                case LOAD_LIST -> {
                     loadSaveList();
+                }
+                case NEW_GAME -> {
+                    newGame();
                 }
             }
         } catch (Exception e) {
@@ -77,6 +80,12 @@ final class AppFlow {
         SaveInfo[] saves = SaveInfo.batchFromGame(games);
 
         gameBarController.showSaves(saves);
+    }
+
+    private void newGame() {
+        Game game = new Game(currentUser, gameBarController.askSaveName());
+
+        
     }
 
     private void startGame(SaveInfo save) throws Exception { System.err.println("OK!"); }
