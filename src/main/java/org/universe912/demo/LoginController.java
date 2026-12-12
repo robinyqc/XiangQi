@@ -78,7 +78,7 @@ public class LoginController {
         }
         else {
             String confirm = getConfirmation();
-            if (confirm == password) {
+            if (confirm.equals(password)) {
                 isCorrectAccount = true;
             }
 
