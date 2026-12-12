@@ -1,5 +1,7 @@
 package org.universe912.demo;
 
+import java.util.function.Consumer;
+
 import org.universe912.demo.match.user.User;
 
 import javafx.fxml.FXML;
@@ -20,7 +22,6 @@ public class LoginController {
     @FXML private PasswordField passwordField;
     @FXML private PasswordField confirmField;
     
-    // 假设你下面有这个容器和按钮
     @FXML private HBox confirmHBox; 
     @FXML private Button btnLogin;
     @FXML private Text errorInfo;
@@ -59,6 +60,12 @@ public class LoginController {
         return confirmField.getText();
     }
 
+    private Consumer<User> onResult;
+
+    public void setOnResult(Consumer<User> onResult) {
+        this.onResult = onResult;
+    }
+
     @FXML
     private void handleLogin() throws Exception {
         String username = getUsername();
@@ -66,6 +73,7 @@ public class LoginController {
         boolean isCorrectAccount = false;
         if (isLogin) {
             User user = User.login(XiangQiApplication.sf, username, password);
+            onResult.accept(user);
             // TODO: Post login
         }
         else {
@@ -75,6 +83,8 @@ public class LoginController {
             }
 
             User user = User.register(XiangQiApplication.sf, username, password);
+
+            onResult.accept(user);
             // TODO: Post Register
         }
         if (isCorrectAccount) {

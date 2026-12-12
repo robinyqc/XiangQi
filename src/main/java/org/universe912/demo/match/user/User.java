@@ -87,6 +87,10 @@ public class User {
         return user;
     }
 
+    public String getUsername() {
+        return username;
+    }
+
     public static User login(SessionFactory sf, String username, String password) throws UserException {
         User user = sf.fromTransaction(session -> {
             var cb = session.getCriteriaBuilder();

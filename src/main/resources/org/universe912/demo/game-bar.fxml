@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
+
+<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.universe912.demo.GameBarController">
+   <children>
+      <VBox alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="165.0" prefWidth="281.0" spacing="20.0">
+         <opaqueInsets>
+            <Insets />
+         </opaqueInsets>
+         <children>
+            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="开始一局象棋">
+               <font>
+                  <Font size="24.0" />
+               </font>
+            </Text>
+            <Button fx:id="btnNewGame" mnemonicParsing="false" onAction="#createNewGame" text="新对局" />
+            <Button fx:id="btnLoad" mnemonicParsing="false" onAction="#loadGame" text="加载对局" />
+            <Button fx:id="btnDIY" mnemonicParsing="false" onAction="#diyNewGame" text="自定义棋盘" />
+         </children>
+      </VBox>
+      <Pane fx:id="newGamePane" maxHeight="-Infinity" maxWidth="-Infinity" opacity="0.98" prefHeight="267.0" prefWidth="245.0" style="-fx-background-color: #dedede;" visible="false">
+         <children>
+            <Text layoutX="89.0" layoutY="39.0" strokeType="OUTSIDE" strokeWidth="0.0" text="新对局">
+               <font>
+                  <Font size="24.0" />
+               </font>
+            </Text>
+            <Button fx:id="btnReturnHomeOnNewGamePane" layoutX="8.0" layoutY="14.0" mnemonicParsing="false" onAction="#returnHomeFromNewGamePane" prefHeight="23.0" prefWidth="54.0" text="返回" textAlignment="CENTER" />
+            <VBox alignment="TOP_CENTER" layoutX="29.0" layoutY="59.0" prefHeight="200.0" prefWidth="192.0" spacing="15.0">
+               <children>
+                  <VBox prefHeight="48.0" prefWidth="192.0">
+                     <children>
+                        <Text strokeType="OUTSIDE" strokeWidth="0.0" text="存档名">
+                           <font>
+                              <Font size="18.0" />
+                           </font>
+                        </Text>
+                        <TextField fx:id="saveNameField" prefHeight="24.0" prefWidth="134.0" />
+                     </children>
+                  </VBox>
+                  <VBox prefHeight="49.0" prefWidth="192.0">
+                     <children>
+                        <Text strokeType="OUTSIDE" strokeWidth="0.0" text="单手时间限制">
+                           <font>
+                              <Font size="18.0" />
+                           </font>
+                        </Text>
+                        <TextField fx:id="timeLimitField" prefHeight="24.0" prefWidth="134.0" />
+                     </children>
+                  </VBox>
+                  <Button fx:id="btnGameStart" mnemonicParsing="false" onAction="#gameStart" prefHeight="41.0" prefWidth="105.0" text="开始对局" textAlignment="CENTER">
+                     <font>
+                        <Font size="18.0" />
+                     </font>
+                  </Button>
+               </children>
+               <padding>
+                  <Insets top="10.0" />
+               </padding>
+            </VBox>
+         </children>
+      </Pane>
+      <Pane fx:id="loadPane" maxHeight="-Infinity" maxWidth="-Infinity" opacity="0.98" prefHeight="410.0" prefWidth="615.0" style="-fx-background-color: #dedede;" visible="false">
+         <children>
+            <TableView fx:id="saveTable" layoutX="186.0" layoutY="11.0" prefHeight="381.0" prefWidth="402.0">
+              <columns>
+                <TableColumn fx:id="saveNameColumn" prefWidth="75.0" text="存档名称" />
+                <TableColumn fx:id="saveIDColumn" prefWidth="75.0" text="ID" />
+                  <TableColumn fx:id="saveTimeColumn" minWidth="8.0" prefWidth="108.0" text="保存时间" />
+              </columns>
+               <columnResizePolicy>
+                  <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+               </columnResizePolicy>
+            </TableView>
+            <Text layoutX="69.0" layoutY="34.0" strokeType="OUTSIDE" strokeWidth="0.0" text="加载对局">
+               <font>
+                  <Font size="24.0" />
+               </font>
+            </Text>
+            <Button fx:id="btnReturnHomeFromLoadPane" layoutX="8.0" layoutY="14.0" mnemonicParsing="false" prefHeight="23.0" prefWidth="54.0" text="返回" textAlignment="CENTER"
+               onAction="#returnHomeFromLoadPane" />
+            <VBox alignment="TOP_CENTER" layoutX="14.0" layoutY="72.0" prefHeight="214.0" prefWidth="172.0" spacing="10.0">
+               <children>
+                  <HBox prefHeight="25.0" prefWidth="162.0">
+                     <children>
+                        <Text strokeType="OUTSIDE" strokeWidth="0.0" text="用户名:" />
+                        <Label fx:id="usernameWhenLoading" prefHeight="16.0" prefWidth="118.0" />
+                     </children>
+                  </HBox>
+                  <HBox prefHeight="16.0" prefWidth="162.0">
+                     <children>
+                        <Text strokeType="OUTSIDE" strokeWidth="0.0" text="存档数:" />
+                        <Label fx:id="saveCountWhenLoading" prefHeight="16.0" prefWidth="115.0" />
+                     </children>
+                  </HBox>
+                  <Button fx:id="btnSaveFromFile" mnemonicParsing="false" text="从文件…">
+                     <VBox.margin>
+                        <Insets top="40.0" />
+                     </VBox.margin>
+                  </Button>
+                  <Button fx:id="btnDeleteCurrentSave" mnemonicParsing="false" onAction="#deleteCurrentSave" text="删除" visible="false" />
+                  <Button fx:id="btnModifySaveName" mnemonicParsing="false" onAction="#modifySaveName" text="修改存档名" visible="false" />
+               </children>
+               <opaqueInsets>
+                  <Insets />
+               </opaqueInsets>
+               <padding>
+                  <Insets left="10.0" top="10.0" />
+               </padding>
+            </VBox>
+            <VBox fx:id="newNameVBox" alignment="TOP_CENTER" layoutX="14.0" layoutY="318.0" prefHeight="68.0" prefWidth="172.0" visible="false">
+               <children>
+                  <VBox>
+                     <children>
+                        <Text strokeType="OUTSIDE" strokeWidth="0.0" text="输入新名字" />
+                        <TextField fx:id="newNameField" text="新存档名" />
+                     </children>
+                  </VBox>
+                  <Button fx:id="btnConfirmNewName" mnemonicParsing="false" text="确认" onAction="#confirmNewName"/>
+               </children>
+            </VBox>
+         </children>
+      </Pane>
+   </children>
+</StackPane>

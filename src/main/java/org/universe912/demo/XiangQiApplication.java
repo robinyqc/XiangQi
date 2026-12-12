@@ -21,6 +21,55 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+final class AppFlow {
+    private final Stage stage;
+    private final Scene loginScene;
+    private final Scene gameBarScene;
+    private final LoginController loginController;
+    private final GameBarController gameBarController;
+    private final SessionFactory sf;
+
+    private User currentUser;   
+
+    AppFlow(Stage stage, Scene loginScene, Scene gameBarScene,
+            LoginController lc, GameBarController gc, SessionFactory sf) {
+        this.stage = stage;
+        this.loginScene = loginScene;
+        this.gameBarScene = gameBarScene;
+        this.loginController = lc;
+        this.gameBarController = gc;
+        this.sf = sf;
+    }
+
+    void bind() {
+        loginController.setOnResult(this::onLogin);
+        gameBarController.setOnResult(this::onGameBar);
+    }
+
+    private void onLogin(User user) {
+        this.currentUser = user;
+        gameBarController.setUsernameWhenLoading(user.getUsername());
+        gameBarController.setSaveCountWhenLoading(1);
+        stage.setScene(gameBarScene);
+    }
+
+    private void onGameBar(GameBarResult result) {
+        try {
+            if (result == GameBarResult.GAME) {
+                startGame(gameBarController.selectedSave());
+            } else {
+                openDiyWindow();
+            }
+        } catch (Exception e) {
+            showError(e);
+        }
+    }
+
+    private void startGame(SaveInfo save) throws Exception { System.err.println("OK!"); }
+    private void openDiyWindow() throws Exception { System.err.println("DIY!"); }
+    private void showError(Exception e) {  }
+}
+
 public final class XiangQiApplication extends Application {
 
     private static final double DEFAULT_WIDTH = 960;
@@ -41,9 +90,15 @@ public final class XiangQiApplication extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        URL viewUrl = Objects.requireNonNull(
-                XiangQiApplication.class.getResource("main-view.fxml"),
-                "Missing main-view.fxml");
+        URL userLoginUrl = Objects.requireNonNull(
+                XiangQiApplication.class.getResource("user-login.fxml"),
+                "Missing user-login.fxml");
+        URL gameBarUrl = Objects.requireNonNull(
+                XiangQiApplication.class.getResource("game-bar.fxml"),
+                "Missing game-bar.fxml");
+        // URL userLoginUrl = Objects.requireNonNull(
+        //         XiangQiApplication.class.getResource("user-login.fxml"),
+        //         "Missing user-login.fxml");
 
         // DB Initialization
         Configuration cfg = new Configuration()
@@ -59,17 +114,29 @@ public final class XiangQiApplication extends Application {
 
         sf = cfg.buildSessionFactory();
 
-        FXMLLoader loader = new FXMLLoader(viewUrl);
-        Scene scene = new Scene(loader.load(), DEFAULT_WIDTH, DEFAULT_HEIGHT);
-        URL stylesheet = Objects.requireNonNull(
-                XiangQiApplication.class.getResource("styles.css"),
-                "Missing styles.css");
-        scene.getStylesheets().add(stylesheet.toExternalForm());
+        FXMLLoader loginLoader = new FXMLLoader(userLoginUrl);
+        Scene loginScene = new Scene(loginLoader.load(), DEFAULT_WIDTH, DEFAULT_HEIGHT);
+        LoginController loginController = loginLoader.getController();
 
+        URL stylesheet = Objects.requireNonNull(
+            XiangQiApplication.class.getResource("styles.css"),
+            "Missing styles.css");
+        loginScene.getStylesheets().add(stylesheet.toExternalForm());
+        
+        FXMLLoader gameBarLoader = new FXMLLoader(gameBarUrl);
+        Scene gameBarScene = new Scene(gameBarLoader.load(), DEFAULT_WIDTH, DEFAULT_HEIGHT);
+        GameBarController gameBarController = gameBarLoader.getController();
+        gameBarScene.getStylesheets().add(stylesheet.toExternalForm());
+        gameBarController.initializeLoader();
+        
         stage.setTitle("中国象棋 · XiangQi");
         stage.setMinWidth(720);
         stage.setMinHeight(560);
-        stage.setScene(scene);
+        stage.setScene(loginScene);
+        // stage.setScene(gameBarScene);
+
+        new AppFlow(stage, loginScene, gameBarScene, loginController, gameBarController, sf).bind();
+
         stage.show();
     }
 

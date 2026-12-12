@@ -3,6 +3,7 @@ package org.universe912.demo.match;
 import org.hibernate.SessionFactory;
 import org.universe912.demo.board.Board;
 import org.universe912.demo.match.gameevent.proto.GameEvent;
+import org.universe912.demo.match.user.User;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
