@@ -8,6 +8,7 @@ import org.universe912.demo.board.CheckSignal;
 import org.universe912.demo.board.Displacement;
 import org.universe912.demo.board.Piece;
 import org.universe912.demo.board.Position;
+import org.universe912.demo.match.Game;
 
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
@@ -50,6 +51,11 @@ public final class BoardController {
 
     @FXML
     private GridPane cellGrid;
+
+    private Game game;
+    public void setGame(Game game) {
+        this.game = game;
+    }
 
     private final CellView[][] cells = new CellView[ROW_COUNT][COLUMN_COUNT];
 

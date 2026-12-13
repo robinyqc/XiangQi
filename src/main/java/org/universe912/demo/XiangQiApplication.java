@@ -25,19 +25,23 @@ final class AppFlow {
     private final Stage stage;
     private final Scene loginScene;
     private final Scene gameBarScene;
+    private final Scene boardScene;
     private final LoginController loginController;
     private final GameBarController gameBarController;
+    private final BoardController boardController;
     private final SessionFactory sf;
 
     private User currentUser;   
 
-    AppFlow(Stage stage, Scene loginScene, Scene gameBarScene,
-            LoginController lc, GameBarController gc, SessionFactory sf) {
+    AppFlow(Stage stage, Scene loginScene, Scene gameBarScene, Scene boardScene,
+            LoginController lc, GameBarController gc, BoardController bc, SessionFactory sf) {
         this.stage = stage;
         this.loginScene = loginScene;
         this.gameBarScene = gameBarScene;
+        this.boardScene = boardScene;
         this.loginController = lc;
         this.gameBarController = gc;
+        this.boardController = bc;
         this.sf = sf;
     }
 
@@ -84,11 +88,14 @@ final class AppFlow {
 
     private void newGame() {
         Game game = new Game(currentUser, gameBarController.askSaveName());
-
-        
+        boardController.setGame(game);
+        boardController.bindToScene(boardScene);
+        boardController.setBoard(BoardTestApplication.createInitialBoard());
+        stage.setScene(boardScene);
     }
 
-    private void startGame(SaveInfo save) throws Exception { System.err.println("OK!"); }
+    private void startGame(SaveInfo save) throws Exception { 
+    }
     private void openDiyWindow() throws Exception { System.err.println("DIY!"); }
     private void showError(Exception e) {  }
 }
@@ -119,23 +126,26 @@ public final class XiangQiApplication extends Application {
         URL gameBarUrl = Objects.requireNonNull(
                 XiangQiApplication.class.getResource("game-bar.fxml"),
                 "Missing game-bar.fxml");
+        URL boardUrl = Objects.requireNonNull(
+                XiangQiApplication.class.getResource("board.fxml"),
+                "Missing board.fxml");
         // URL userLoginUrl = Objects.requireNonNull(
         //         XiangQiApplication.class.getResource("user-login.fxml"),
         //         "Missing user-login.fxml");
 
         // DB Initialization
-        Configuration cfg = new Configuration()
-                .setProperty("jakarta.persistence.jdbc.driver", "org.sqlite.JDBC")
-                .setProperty("jakarta.persistence.jdbc.url",
-                        "jdbc:sqlite:file:./data/app.db?mode=rw")
-                .setProperty("hibernate.dialect", "org.hibernate.community.dialect.SQLiteDialect")
-                .setProperty("hibernate.hbm2ddl.auto", "none");
+        // Configuration cfg = new Configuration()
+        //         .setProperty("jakarta.persistence.jdbc.driver", "org.sqlite.JDBC")
+        //         .setProperty("jakarta.persistence.jdbc.url",
+        //                 "jdbc:sqlite:file:./data/app.db?mode=rw")
+        //         .setProperty("hibernate.dialect", "org.hibernate.community.dialect.SQLiteDialect")
+        //         .setProperty("hibernate.hbm2ddl.auto", "none");
 
-        for (Class<?> entity : ENTITY_OBJECTS) {
-            cfg.addAnnotatedClass(entity);
-        }
+        // for (Class<?> entity : ENTITY_OBJECTS) {
+        //     cfg.addAnnotatedClass(entity);
+        // }
 
-        sf = cfg.buildSessionFactory();
+        // sf = cfg.buildSessionFactory();
 
         FXMLLoader loginLoader = new FXMLLoader(userLoginUrl);
         Scene loginScene = new Scene(loginLoader.load(), DEFAULT_WIDTH, DEFAULT_HEIGHT);
@@ -150,14 +160,21 @@ public final class XiangQiApplication extends Application {
         Scene gameBarScene = new Scene(gameBarLoader.load(), DEFAULT_WIDTH, DEFAULT_HEIGHT);
         GameBarController gameBarController = gameBarLoader.getController();
         gameBarScene.getStylesheets().add(stylesheet.toExternalForm());
+
+        FXMLLoader boardLoader = new FXMLLoader(boardUrl);
+        Scene boardScene = new Scene(boardLoader.load(), DEFAULT_WIDTH, DEFAULT_HEIGHT);
+        BoardController boardController = boardLoader.getController();
+        boardScene.getStylesheets().add(stylesheet.toExternalForm());
         
         stage.setTitle("中国象棋 · XiangQi");
         stage.setMinWidth(720);
         stage.setMinHeight(560);
-        stage.setScene(loginScene);
-        // stage.setScene(gameBarScene);
+        // stage.setScene(loginScene);
+        stage.setScene(gameBarScene);
 
-        new AppFlow(stage, loginScene, gameBarScene, loginController, gameBarController, sf).bind();
+        new AppFlow(stage, loginScene, gameBarScene, boardScene,
+            loginController, gameBarController, 
+            boardController, sf).bind();
 
         stage.show();
     }

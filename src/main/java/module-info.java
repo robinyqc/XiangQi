@@ -21,4 +21,5 @@ module org.universe912.demo {
 
     exports org.universe912.demo.match.user;
     exports org.universe912.demo.board;
+    exports org.universe912.demo.match;
 }

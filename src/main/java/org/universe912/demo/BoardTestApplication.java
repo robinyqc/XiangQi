@@ -45,7 +45,7 @@ public final class BoardTestApplication extends Application {
         stage.show();
     }
 
-    private static Board createInitialBoard() {
+    public static Board createInitialBoard() {
         Board board = new Board();
         setupSide(board, Side.BLACK, 0, 2, 3);
         setupSide(board, Side.RED, 9, 7, 6);
