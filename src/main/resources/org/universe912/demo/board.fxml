@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.StackPane?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="org.universe912.demo.BoardController"
+           alignment="CENTER"
+           style="-fx-background-color: #efebe4;">
+    <padding>
+        <Insets top="24.0" right="24.0" bottom="24.0" left="24.0"/>
+    </padding>
+
+    <StackPane fx:id="boardSurface"
+               maxHeight="-Infinity"
+               maxWidth="-Infinity"
+               minHeight="0.0"
+               minWidth="0.0"
+               prefHeight="600.0"
+               prefWidth="540.0"
+               style="-fx-background-color: #f1e4c8;
+                      -fx-background-radius: 6.0;
+                      -fx-effect: dropshadow(gaussian, rgba(52, 39, 27, 0.25), 24.0, 0.2, 0.0, 8.0);">
+        <Canvas fx:id="boardCanvas"
+                height="600.0"
+                mouseTransparent="true"
+                width="540.0"/>
+        <GridPane fx:id="cellGrid"
+                  alignment="CENTER"
+                  maxHeight="Infinity"
+                  maxWidth="Infinity"/>
+    </StackPane>
+</StackPane>

@@ -20,4 +20,5 @@ module org.universe912.demo {
     opens org.universe912.demo to javafx.fxml;
 
     exports org.universe912.demo.match.user;
+    exports org.universe912.demo.board;
 }
