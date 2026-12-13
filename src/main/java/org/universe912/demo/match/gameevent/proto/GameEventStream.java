@@ -2,7 +2,9 @@ package org.universe912.demo.match.gameevent.proto;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
+import org.hibernate.SessionFactory;
 import org.universe912.demo.board.Board;
 import org.universe912.demo.match.Game;
 
@@ -94,5 +96,37 @@ public class GameEventStream {
             
             cursor--;
         }
+    }
+
+    public Board commitTurn(
+        SessionFactory sf,
+        Board board,
+        GameEvent... events
+    ) {
+        if (cursor != gameEvents.size()) {
+            // TODO: Throw exception
+            return null;
+        }
+
+        Board next = board.copy();
+
+        for (GameEvent event : events) {
+            event.run(next);
+        }
+
+        sf.inTransaction(session -> {
+            for (GameEvent event : events) {
+                event.persist(session);
+            }
+        });
+
+        gameEvents.addAll(List.of(events));
+        cursor = gameEvents.size();
+
+        return next;
+    }
+
+    public int getSeq() {
+        return this.gameEvents.size();
     }
 }

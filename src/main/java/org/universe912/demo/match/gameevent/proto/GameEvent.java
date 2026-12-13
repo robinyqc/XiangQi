@@ -74,7 +74,7 @@ public abstract class GameEvent {
             var gameEvent = query.from(GameEvent.class);
 
             query.select(gameEvent)
-                 .where(cb.equal(gameEvent.get("id").get("gameId").get("id"), gameId))
+                 .where(cb.equal(gameEvent.get("id").get("gameId"), gameId))
                  .orderBy(cb.asc(gameEvent.get("id").get("seq")));
                 
             return session.createSelectionQuery(query).getResultList().toArray(new GameEvent[]{});

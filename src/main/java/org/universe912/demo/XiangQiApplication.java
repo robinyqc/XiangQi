@@ -16,6 +16,9 @@ import org.universe912.demo.match.gameevent.SideSwitchEvent;
 import org.universe912.demo.match.gameevent.proto.GameEvent;
 import org.universe912.demo.match.user.User;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -88,6 +91,9 @@ final class AppFlow {
 
     private void newGame() {
         Game game = new Game(currentUser, gameBarController.askSaveName());
+
+        game.persist(sf);
+        
         boardController.setGame(game);
         boardController.bindToScene(boardScene);
         boardController.setBoard(BoardTestApplication.createInitialBoard());
@@ -134,18 +140,21 @@ public final class XiangQiApplication extends Application {
         //         "Missing user-login.fxml");
 
         // DB Initialization
-        // Configuration cfg = new Configuration()
-        //         .setProperty("jakarta.persistence.jdbc.driver", "org.sqlite.JDBC")
-        //         .setProperty("jakarta.persistence.jdbc.url",
-        //                 "jdbc:sqlite:file:./data/app.db?mode=rw")
-        //         .setProperty("hibernate.dialect", "org.hibernate.community.dialect.SQLiteDialect")
-        //         .setProperty("hibernate.hbm2ddl.auto", "none");
+        Files.createDirectories(Path.of("data"));
 
-        // for (Class<?> entity : ENTITY_OBJECTS) {
-        //     cfg.addAnnotatedClass(entity);
-        // }
+        Configuration cfg = new Configuration()
+                .setProperty("jakarta.persistence.jdbc.driver", "org.sqlite.JDBC")
+                .setProperty("jakarta.persistence.jdbc.url",
+                        "jdbc:sqlite:file:./data/app.db?mode=rwc")
+                .setProperty("hibernate.dialect",
+                        "org.hibernate.community.dialect.SQLiteDialect")
+                .setProperty("hibernate.hbm2ddl.auto", "update");
 
-        // sf = cfg.buildSessionFactory();
+        for (Class<?> entity : ENTITY_OBJECTS) {
+            cfg.addAnnotatedClass(entity);
+        }
+
+        sf = cfg.buildSessionFactory();
 
         FXMLLoader loginLoader = new FXMLLoader(userLoginUrl);
         Scene loginScene = new Scene(loginLoader.load(), DEFAULT_WIDTH, DEFAULT_HEIGHT);
@@ -169,8 +178,8 @@ public final class XiangQiApplication extends Application {
         stage.setTitle("中国象棋 · XiangQi");
         stage.setMinWidth(720);
         stage.setMinHeight(560);
-        // stage.setScene(loginScene);
-        stage.setScene(gameBarScene);
+        stage.setScene(loginScene);
+        // stage.setScene(gameBarScene);
 
         new AppFlow(stage, loginScene, gameBarScene, boardScene,
             loginController, gameBarController, 

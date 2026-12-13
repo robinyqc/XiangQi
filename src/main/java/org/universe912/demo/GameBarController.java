@@ -117,7 +117,7 @@ public class GameBarController {
     }
 
     public String askSaveName() {
-        return newNameField.getText();
+        return saveNameField.getText();
     }
 
     public void startGameHook(Game game) {

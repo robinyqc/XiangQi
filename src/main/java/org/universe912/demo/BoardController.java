@@ -1,5 +1,6 @@
 package org.universe912.demo;
 
+import java.util.ArrayList;
 import java.util.Objects;
 
 import org.universe912.demo.board.Board;
@@ -9,6 +10,11 @@ import org.universe912.demo.board.Displacement;
 import org.universe912.demo.board.Piece;
 import org.universe912.demo.board.Position;
 import org.universe912.demo.match.Game;
+import org.universe912.demo.match.gameevent.ChessDiedEvent;
+import org.universe912.demo.match.gameevent.ChessMovedEvent;
+import org.universe912.demo.match.gameevent.SideSwitchEvent;
+import org.universe912.demo.match.gameevent.proto.GameEvent;
+import org.universe912.demo.match.gameevent.proto.GameEventStream;
 
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
@@ -55,7 +61,10 @@ public final class BoardController {
     private Game game;
     public void setGame(Game game) {
         this.game = game;
+        gameEventStream = new GameEventStream(GameEvent.loadsEventFromDataBase(XiangQiApplication.sf, game.getId()));
     }
+
+    private GameEventStream gameEventStream;
 
     private final CellView[][] cells = new CellView[ROW_COUNT][COLUMN_COUNT];
 
@@ -155,38 +164,33 @@ public final class BoardController {
         return cell.getChildren().size() > 0;
     }
 
-    private void addPieceAt(CellView cell, Piece piece) {
-        if (containsPiece(cell)) {
-            // TODO: 可以log或throw
-            System.err.println("在一个有棋子的地方放置棋子");
-        }
-        board.setPieceAt(cell.getPosition(), piece); // 这一行也许应该放进 event里面做
-        cell.getChildren().add(new PieceView(cell, piece));
-    }
-
-    private void deletePieceAt(CellView cell) {
-        if (!containsPiece(cell)) {
-            // TODO: 可以log/throw
-        }
-        board.setPieceAt(cell.getPosition(), null); // 也许放进 event
-        cell.getChildren().clear();
-    }
-
     public CheckSignal moveTo(CellView targetCell) {
         Displacement displacement = 
             new Displacement(selectedCell.getPosition(), targetCell.getPosition());
         CheckSignal checkSignal = Check.checkMove(board, displacement);
-        if (checkSignal == CheckSignal.ACCEPTED) {
-            // TODO: 执行 移动 Event，因为board是引用，应该可以和event绑同一个board.
-            board.switchCurrentSide();
+        if (checkSignal == CheckSignal.ACCEPTED) {           
+            ArrayList<GameEvent> events = new ArrayList<>();
+            int seq = gameEventStream.getSeq();
 
-            // 也许可以抛出一些异常
-            Piece piece = board.pieceAt(selectedCell.getPosition()).orElseThrow(null);
             if (containsPiece(targetCell)) {
-                deletePieceAt(targetCell);
+                Piece captured = board.pieceAt(targetCell.getPosition()).orElseThrow();
+
+                events.add(new ChessDiedEvent(
+                    game, ++seq,
+                    targetCell.getPosition(),
+                    captured.pieceType(),
+                    captured.pieceSide()
+            ));
             }
-            addPieceAt(targetCell, piece);
-            deletePieceAt(selectedCell);
+
+            events.add(new ChessMovedEvent(game, ++seq, displacement));
+            events.add(new SideSwitchEvent(game, ++seq, board.currentSide));
+
+            setBoard(gameEventStream.commitTurn(
+                XiangQiApplication.sf, 
+                board, 
+                events.toArray(new GameEvent[]{})
+            ));
         }
         return checkSignal;
     }

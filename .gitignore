@@ -18,3 +18,6 @@ target/
 
 # Logs
 *.log
+
+# SQL
+data/

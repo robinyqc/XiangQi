@@ -16,6 +16,11 @@ module org.universe912.demo {
     opens org.universe912.demo.match.gameevent.content to tools.jackson.databind;
     opens org.universe912.demo.board to tools.jackson.databind;
 
+    opens org.universe912.demo.match to org.hibernate.orm.core;
+    opens org.universe912.demo.match.user to org.hibernate.orm.core;
+    opens org.universe912.demo.match.gameevent to org.hibernate.orm.core;
+    opens org.universe912.demo.match.gameevent.proto to org.hibernate.orm.core;
+
     exports org.universe912.demo;
     opens org.universe912.demo to javafx.fxml;
 
