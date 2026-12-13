@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.hibernate.SessionFactory;
+import org.universe912.demo.XiangQiApplication;
 import org.universe912.demo.board.Board;
 import org.universe912.demo.match.Game;
 
@@ -32,13 +33,13 @@ public class GameEventStream {
         return rme;
     }
 
-    public GameEvent[] popUntilBlockingEvent(Board board) {
+    public GameEvent[] popUntilBlockingEvent(SessionFactory sf, Board board) {
         if (gameEvents.size() != cursor) {
             // TODO: Throw IllegalIndeexUndoException
             return null;
         }
         
-        ArrayList<GameEvent> gameEvents = new ArrayList<>();
+        ArrayList<GameEvent> events = new ArrayList<>();
 
         while (cursor > 0) {
             GameEvent ge = gameEvents.getLast();
@@ -46,10 +47,11 @@ public class GameEventStream {
                 break;
             }
             ge.revert(board);
-            gameEvents.add(gameEvents.removeLast());
+            ge.delete(sf);
+            events.add(gameEvents.removeLast());
         }
 
-        return gameEvents.toArray(new GameEvent[]{});
+        return events.toArray(new GameEvent[]{});
     }
 
     public void stepForward(Board board) {
@@ -65,9 +67,10 @@ public class GameEventStream {
     public void stepBackward(Board board) {
         if (cursor == 0) {
             // TODO: Throw Exception
+            return ;
         }
-        gameEvents.get(cursor)
-                  .run(board);
+        gameEvents.get(cursor-1)
+                  .revert(board);
         cursor--;
     }
 

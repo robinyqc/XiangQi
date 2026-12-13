@@ -22,7 +22,7 @@ public class SideSwitchEvent extends GameEvent {
 
     @Override 
     public boolean isBlocking() {
-        return false;
+        return true;
     }
 
     @Override 

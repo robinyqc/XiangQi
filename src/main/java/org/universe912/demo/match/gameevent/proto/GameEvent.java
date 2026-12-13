@@ -80,4 +80,10 @@ public abstract class GameEvent {
             return session.createSelectionQuery(query).getResultList().toArray(new GameEvent[]{});
         });
     }
+
+    public void delete(SessionFactory sf) {
+        sf.inTransaction(session -> {
+            session.remove(this);
+        });
+    }
 }

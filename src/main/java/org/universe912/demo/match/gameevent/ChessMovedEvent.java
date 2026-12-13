@@ -22,7 +22,7 @@ public class ChessMovedEvent extends GameEvent {
 
     @Override 
     public boolean isBlocking() {
-        return true;
+        return false;
     }
 
     @Override 
