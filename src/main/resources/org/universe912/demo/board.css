@@ -1,45 +1,6 @@
-#boardCanvas {
-    -fx-effect: dropshadow(gaussian, rgba(73, 37, 11, 0.22), 3, 0, 0, 1.5);
-}
-
-.piece-face {
-    -fx-fill: radial-gradient(center 44% 35%, radius 67%,
-            #fff3dc 0%, #f6dfba 68%, #ffefd2 87%, #dbb584 100%);
-    -fx-stroke: #311e0e;
-    -fx-effect: dropshadow(gaussian, rgba(60, 30, 9, 0.5), 2.5, 0.22, 0, 1.8);
-}
-.piece-face-red {
-    -fx-stroke: #532b13;
-}
-.piece-glyph-red {
-    -fx-fill: #aa3629;
-    -fx-stroke: #aa3629;
-}
-.piece-glyph-black {
-    -fx-fill: #292522;
-    -fx-stroke: #292522;
-}
-.piece-ring {
-    -fx-fill: transparent;
-    -fx-stroke: transparent;
-}
-#cellGrid .last-from {
-    -fx-background-color: rgba(255, 211, 70, 0.62);
-    -fx-background-insets: 6;
-    -fx-background-radius: 7;
-}
-#cellGrid .last-to .piece-ring {
-    -fx-fill: rgba(255, 211, 63, 0.6);
-    -fx-stroke: #f8c53d;
-}
-#cellGrid .selected .piece-ring {
-    -fx-stroke: #df4837;
-}
 #cellGrid .legal {
-    -fx-background-insets: 0;
-    -fx-background-color: radial-gradient(center 50% 50%, radius 50%,
-            #369943 19%, #fdfef7 21%, #fdfef7 23%, transparent 26%);
+    -fx-background-color: radial-gradient(center 50% 50%, radius 50%, #45a24a 18%, white 20%, white 22%, transparent 24%);
 }
-#cellGrid .capture .piece-ring {
-    -fx-stroke: #369943;
+#cellGrid .capture {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 50%, #45a24a 87%, transparent 93%);
 }

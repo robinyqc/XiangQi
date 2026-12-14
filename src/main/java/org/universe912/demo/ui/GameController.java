@@ -28,6 +28,7 @@ public class GameController {
     @FXML private StackPane playArea;
     @FXML private HBox gameArea;
     @FXML private VBox sidePanel;
+    @FXML private StackPane board;
     @FXML private BoardController boardController;
     @FXML private Label username;
     @FXML private Label roundNumber;
@@ -51,6 +52,7 @@ public class GameController {
         blackColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().black()));
         notationView.setSelectionModel(null);
         notationView.heightProperty().addListener(observable -> scrollToLastRound());
+        boardController.bindToContainer(board);
         boardController.setOnMove(this::onMove);
     }
 
@@ -71,7 +73,6 @@ public class GameController {
             appendMove(MoveNotation.format(board, move));
             board.move(move);
         }
-        boardController.showLastMove(moves.isEmpty() ? null : moves.getLast());
         updateTurn();
     }
 
@@ -123,8 +124,7 @@ public class GameController {
     void undo() {
         if (moveCount == 0) return;
         boardController.undo();
-        // 回退只移动游标，棋谱只显示游标之前的着法。
-        showMoves(boardController.getGameEventStream().moves().subList(0, moveCount - 1));
+        showMoves(boardController.getGameEventStream().moves());
     }
 
     @FXML

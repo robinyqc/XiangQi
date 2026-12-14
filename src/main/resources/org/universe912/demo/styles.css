@@ -85,3 +85,31 @@
 .tab-item-selected .tab-line {
     -fx-background-color: #B55951;
 }
+
+.piece-frame {
+    -fx-stroke-width: 1.5;
+}
+
+.piece-frame-red {
+    -fx-fill: #a7362f;
+    -fx-stroke: #7e241f;
+}
+
+.piece-frame-black {
+    -fx-fill: #36312d;
+    -fx-stroke: #171513;
+}
+
+.piece-face {
+    -fx-fill: #fff3d5;
+    -fx-stroke: rgba(103, 81, 63, 0.35);
+    -fx-stroke-width: 0.8;
+}
+
+.piece-glyph-red {
+    -fx-fill: #a7362f;
+}
+
+.piece-glyph-black {
+    -fx-fill: #2f2a26;
+}
