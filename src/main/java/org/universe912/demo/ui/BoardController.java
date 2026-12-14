@@ -261,8 +261,15 @@ public final class BoardController {
         clearSelection();
         
         // cells[displacement.start().x()][displacement.start().y()];
-        
+        Displacement displacement = gameEventStream.moves().getLast().rollback();
+        Piece origin = board.pieceAt(displacement.start()).get();
         gameEventStream.stepBackwardUntilBlockingEvent(board);
+        var revive = board.pieceAt(displacement.start());
+        deletePieceAt(cells[displacement.start().x()][displacement.start().y()]);
+        addPieceAt(cells[displacement.target().x()][displacement.target().y()], origin);
+        if (revive.isPresent()) {
+            addPieceAt(cells[displacement.start().x()][displacement.start().y()], revive.get());
+        }
     }
 
     private void createCells() {
