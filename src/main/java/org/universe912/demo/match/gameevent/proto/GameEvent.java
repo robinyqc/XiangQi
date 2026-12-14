@@ -61,6 +61,8 @@ public abstract class GameEvent {
 
     public abstract boolean isBlocking();
 
+    public abstract Record content();
+
     public long persist(SessionFactory sf) {
         return sf.fromTransaction(session -> {
             session.persist(this);

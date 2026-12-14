@@ -34,39 +34,58 @@ import javafx.stage.Stage;
 final class AppFlow {
     private final Stage stage;
     private final Scene loginScene;
-    private final Scene gameBarScene;
     private final Scene gameScene;
     private final LoginController loginController;
-    private final GameBarController gameBarController;
     private final GameController gameController;
+    private final URL gameBarUrl;
+    private final URL stylesheet;
     private final SessionFactory sf;
 
-    private User currentUser;   
+    private User currentUser;
+    private GameBarController gameBarController;
 
-    AppFlow(Stage stage, Scene loginScene, Scene gameBarScene, Scene gameScene,
-            LoginController lc, GameBarController gbc, GameController gc, SessionFactory sf) {
+    AppFlow(Stage stage, Scene loginScene, Scene gameScene,
+            LoginController lc, GameController gc,
+            URL gameBarUrl, URL stylesheet, SessionFactory sf) {
         this.stage = stage;
         this.loginScene = loginScene;
-        this.gameBarScene = gameBarScene;
         this.gameScene = gameScene;
         this.loginController = lc;
-        this.gameBarController = gbc;
         this.gameController = gc;
+        this.gameBarUrl = gameBarUrl;
+        this.stylesheet = stylesheet;
         this.sf = sf;
-        gameController.setGameBarScene(gameBarScene);
     }
 
     void bind() {
         loginController.setOnResult(this::onLogin);
-        gameBarController.setOnResult(this::onGameBar);
+        gameController.setOnReturnHome(this::showGameBar);
     }
 
     private void onLogin(User user) {
         this.currentUser = user;
-        gameBarController.setUsernameWhenLoading(user.getUsername());
         gameController.setUsername(user.getUsername());
-        gameBarController.updateSaves(SaveInfo.listForUser(user.getId()));
-        stage.setScene(gameBarScene);
+        showGameBar();
+    }
+
+    private void showGameBar() {
+        try {
+            FXMLLoader loader = new FXMLLoader(gameBarUrl);
+            Scene scene = new Scene(
+                loader.load(),
+                XiangQiApplication.DEFAULT_WIDTH,
+                XiangQiApplication.DEFAULT_HEIGHT);
+            scene.getStylesheets().add(stylesheet.toExternalForm());
+
+            gameBarController = loader.getController();
+            gameBarController.setOnResult(this::onGameBar);
+            gameBarController.setUsernameWhenLoading(currentUser.getUsername());
+            gameBarController.updateSaves(SaveInfo.listForUser(currentUser.getId()));
+
+            stage.setScene(scene);
+        } catch (Exception e) {
+            showError(e);
+        }
     }
 
     private void onGameBar(GameBarResult result) {
@@ -123,8 +142,8 @@ final class AppFlow {
 
 public final class XiangQiApplication extends Application {
 
-    private static final double DEFAULT_WIDTH = 960;
-    private static final double DEFAULT_HEIGHT = 720;
+    public static final double DEFAULT_WIDTH = 960;
+    public static final double DEFAULT_HEIGHT = 720;
 
     private static final Class<?>[] ENTITY_OBJECTS = new Class<?>[] { 
         User.class,
@@ -180,11 +199,6 @@ public final class XiangQiApplication extends Application {
             "Missing styles.css");
         loginScene.getStylesheets().add(stylesheet.toExternalForm());
         
-        FXMLLoader gameBarLoader = new FXMLLoader(gameBarUrl);
-        Scene gameBarScene = new Scene(gameBarLoader.load(), DEFAULT_WIDTH, DEFAULT_HEIGHT);
-        GameBarController gameBarController = gameBarLoader.getController();
-        gameBarScene.getStylesheets().add(stylesheet.toExternalForm());
-
         FXMLLoader gameLoader = new FXMLLoader(gameUrl);
         Scene gameScene = new Scene(gameLoader.load(), DEFAULT_WIDTH, DEFAULT_HEIGHT);
         GameController gameController = gameLoader.getController();
@@ -194,11 +208,9 @@ public final class XiangQiApplication extends Application {
         stage.setMinWidth(720);
         stage.setMinHeight(560);
         stage.setScene(loginScene);
-        // stage.setScene(gameBarScene);
 
-        new AppFlow(stage, loginScene, gameBarScene, gameScene,
-            loginController, gameBarController, 
-            gameController, sf).bind();
+        new AppFlow(stage, loginScene, gameScene,
+            loginController, gameController, gameBarUrl, stylesheet, sf).bind();
 
         stage.show();
     }

@@ -43,6 +43,11 @@ public class ChessDiedEvent extends GameEvent {
         board.setPieceAt(content.position(), new Piece(content.pieceType(), content.side()));
     }
 
+    @Override
+    public ChessDiedEventContent content() {
+        return content;
+    }
+
     protected ChessDiedEvent() {}
 
     public ChessDiedEvent(Game game, long seq, Position position, PieceType pieceType, Side side) {

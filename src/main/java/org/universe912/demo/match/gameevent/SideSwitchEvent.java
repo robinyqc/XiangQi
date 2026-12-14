@@ -40,6 +40,11 @@ public class SideSwitchEvent extends GameEvent {
         board.switchCurrentSide();
     }
 
+    @Override
+    public SideSwitchEventContent content() {
+        return content;
+    }
+
     protected SideSwitchEvent() {}
 
     public SideSwitchEvent(Game game, long seq, Side fromSide) {

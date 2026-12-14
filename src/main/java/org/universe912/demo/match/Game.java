@@ -1,5 +1,8 @@
 package org.universe912.demo.match;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
 import org.hibernate.SessionFactory;
 import org.universe912.demo.board.Board;
 import org.universe912.demo.match.gameevent.GameStartedEvent;
@@ -118,6 +121,17 @@ public class Game {
         this.name = name;
     }
 
+    public void setFinished(boolean isFinished) {
+        this.isFinished = isFinished;
+    }
+
+    public void persistFinished(SessionFactory sf, boolean isFinished) {
+        sf.inTransaction(session -> {
+            Game save = session.find(Game.class, getId());
+            save.setFinished(isFinished);
+        });
+    }
+
     public void update(SessionFactory sf) {
         sf.inTransaction(session -> {
             Game save = session.find(Game.class, getId());
@@ -139,10 +153,5 @@ public class Game {
 
             session.remove(game);
         });
-    }
-
-    public static Board loadsFromFile() {
-        // TODO
-        return null;
     }
 }

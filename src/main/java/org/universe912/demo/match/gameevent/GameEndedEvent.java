@@ -36,6 +36,11 @@ public class GameEndedEvent extends GameEvent {
     @Override 
     public void revert(Board board) {};
 
+    @Override
+    public GameEndedEventContent content() {
+        return content;
+    }
+
     protected GameEndedEvent() {}
 
     public GameEndedEvent(Game game, long seq, Side winSide) {

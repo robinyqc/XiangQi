@@ -2,6 +2,7 @@ package org.universe912.demo.ui;
 
 import java.util.List;
 
+import org.universe912.demo.XiangQiApplication;
 import org.universe912.demo.board.Board;
 import org.universe912.demo.board.Displacement;
 import org.universe912.demo.board.Side;
@@ -12,7 +13,6 @@ import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
-import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
@@ -23,7 +23,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
+
 
 public class GameController {
     private record Round(int number, String red, String black) {}
@@ -138,18 +138,24 @@ public class GameController {
         confirmBox.showAndWait().ifPresent(button -> {
             if (button == ButtonType.OK) {
                 // TODO: 处理认输
+                boardController.getGame().persistFinished(XiangQiApplication.sf, true);
+                Alert winnerInfo = new Alert(AlertType.INFORMATION);
+                winnerInfo.setTitle("游戏结束！");
+                winnerInfo.setContentText("胜方是：" + 
+                    (boardController.getGameEventStream().replay().currentSide
+                        == Side.RED ? "黑方！" : "红方！"));
+                returnGameBar();
             }
         });
     }
 
-    private Scene gameBarScene;
-    public void setGameBarScene(Scene gameBarScene) {
-        this.gameBarScene = gameBarScene;
+    private Runnable onReturnHome = () -> {};
+    public void setOnReturnHome(Runnable onReturnHome) {
+        this.onReturnHome = onReturnHome;
     }
 
     @FXML
     private void returnGameBar() {
-        Stage stage = (Stage) username.getScene().getWindow();
-        stage.setScene(gameBarScene);
+        onReturnHome.run();
     }
 }

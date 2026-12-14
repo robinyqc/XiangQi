@@ -90,6 +90,7 @@ public class GameBarController {
     private TableView<SaveInfo> saveTable;
     @FXML private TableColumn<SaveInfo, String> saveNameColumn;
     @FXML private TableColumn<SaveInfo, String> saveIDColumn;
+    @FXML private TableColumn<SaveInfo, String> saveProgressColumn;
     @FXML private TableColumn<SaveInfo, String> saveTimeColumn;
 
     @FXML private Button btnDeleteCurrentSave;
@@ -138,6 +139,7 @@ public class GameBarController {
         btnOpenSave.disableProperty().bind(saveTable.getSelectionModel().selectedItemProperty().isNull());
         saveNameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
         saveIDColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
+        saveProgressColumn.setCellValueFactory(new PropertyValueFactory<>("progressString"));
         saveTimeColumn.setCellValueFactory(new PropertyValueFactory<>("time"));
 
         saveTable.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
@@ -224,7 +226,9 @@ public class GameBarController {
         var saveInfo = saveTable.getSelectionModel().getSelectedItem();
         if (saveInfo != null) {
             saveInfo.removeGame();
-            // Removed from DB, unsure in java
+            saveData.remove(saveInfo);
+            saveTable.getSelectionModel().clearSelection();
+            updateLatest();
         }
         else {
             Alert alert = new Alert(AlertType.INFORMATION);

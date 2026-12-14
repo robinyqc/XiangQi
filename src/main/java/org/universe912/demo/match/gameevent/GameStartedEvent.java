@@ -44,6 +44,11 @@ public class GameStartedEvent extends GameEvent {
         board.copyFrom(new Board());
     }
 
+    @Override
+    public GameStartedEventContent content() {
+        return content;
+    }
+
     public static Board initialBoard() {
         Board board = new Board();
         setupSide(board, Side.BLACK, 0, 2, 3);

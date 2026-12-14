@@ -44,6 +44,11 @@ public class ChessMovedEvent extends GameEvent {
         board.move(content.displacement().rollback());
     }
 
+    @Override
+    public ChessMovedEventContent content() {
+        return content;
+    }
+
     protected ChessMovedEvent() {}
 
     public ChessMovedEvent(Game game, long seq, Displacement displacement) {
