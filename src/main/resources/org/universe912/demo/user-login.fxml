@@ -40,7 +40,7 @@
       </HBox>
       <VBox styleClass="login-action">
          <Label fx:id="errorInfo" visible="false" managed="${errorInfo.visible}" maxWidth="Infinity" />
-         <Button fx:id="btnLogin" text="登录" maxWidth="Infinity" onAction="#handleLogin" />
+         <Button fx:id="btnLogin" text="登录" styleClass="accent" maxWidth="Infinity" onAction="#handleLogin" />
       </VBox>
    </VBox>
 </StackPane>

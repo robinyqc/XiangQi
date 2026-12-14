@@ -1,6 +1,43 @@
-#cellGrid .legal {
-    -fx-background-color: radial-gradient(center 50% 50%, radius 50%, #45a24a 18%, white 20%, white 22%, transparent 24%);
+#boardSurface {
+    -fx-background-color: -board;
 }
+
+.piece-frame {
+    -fx-stroke-width: 1.5;
+}
+
+.piece-frame-red {
+    -fx-stroke: -accent;
+}
+
+.piece-frame-black {
+    -fx-stroke: -ink;
+}
+
+.piece-frame-red, .piece-glyph-red {
+    -fx-fill: -accent;
+}
+
+.piece-frame-black, .piece-glyph-black {
+    -fx-fill: -ink;
+}
+
+.piece-face, .selected .piece-glyph {
+    -fx-fill: -surface;
+}
+
+.selected .piece-face {
+    -fx-fill: transparent;
+}
+
+#cellGrid .legal {
+    /* 用同位置的色标画实心圆点，保留整格的点击范围。 */
+    -fx-background-color: radial-gradient(center 50% 50%, radius 50%,
+            -move 18%, -surface 18%, -surface 23%, transparent 23%);
+}
+
 #cellGrid .capture {
-    -fx-background-color: radial-gradient(center 50% 50%, radius 50%, #45a24a 87%, transparent 93%);
+    -fx-background-color: -move;
+    -fx-background-insets: 2;
+    -fx-background-radius: 50%;
 }

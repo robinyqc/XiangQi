@@ -3,10 +3,8 @@ package org.universe912.demo.ui;
 import org.universe912.demo.board.*;
 
 import javafx.beans.binding.Bindings;
-import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
-import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
@@ -23,6 +21,7 @@ public class PieceView extends StackPane {
         prefHeightProperty().bind(
                 cell.heightProperty().multiply(0.78));
         getChildren().addAll(frame, face, glyph);
+        setSnapToPixel(false);
         setMouseTransparent(true);
         setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
@@ -59,17 +58,5 @@ public class PieceView extends StackPane {
         double size = Math.min(getWidth(), getHeight());
         frame.setRadius(size * 0.49);
         face.setRadius(size * 0.475);
-    }
-
-    public void setSelected(boolean selected, Color color) {
-        if (selected) {
-            DropShadow glow = new DropShadow();
-            glow.setColor(color.deriveColor(1, 1, 1, 0.5));
-            glow.setRadius(5);
-            glow.setSpread(0.75);
-            frame.setEffect(glow);
-        } else {
-            frame.setEffect(null);
-        }
     }
 }

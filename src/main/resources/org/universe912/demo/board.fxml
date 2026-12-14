@@ -9,9 +9,7 @@
            xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="org.universe912.demo.ui.BoardController"
            alignment="CENTER"
-           style="-fx-background-color: #efebe4;"
-           stylesheets="@board.css"
-           >
+           stylesheets="@board.css">
     <padding>
         <Insets top="24.0" right="24.0" bottom="24.0" left="24.0"/>
     </padding>
@@ -22,10 +20,7 @@
                minHeight="0.0"
                minWidth="0.0"
                prefHeight="600.0"
-               prefWidth="540.0"
-               style="-fx-background-color: #f1e4c8;
-                      -fx-background-radius: 6.0;
-                      -fx-effect: dropshadow(gaussian, rgba(52, 39, 27, 0.25), 24.0, 0.2, 0.0, 8.0);">
+               prefWidth="540.0">
         <Canvas fx:id="boardCanvas"
                 height="600.0"
                 mouseTransparent="true"
