@@ -1,4 +1,4 @@
-package org.universe912.demo;
+package org.universe912.demo.ui;
 
 import org.universe912.demo.board.Position;
 

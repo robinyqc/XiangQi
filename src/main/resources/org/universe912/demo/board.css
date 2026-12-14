@@ -1,0 +1,6 @@
+#cellGrid .legal {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 50%, #45a24a 18%, white 20%, white 22%, transparent 24%);
+}
+#cellGrid .capture {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 50%, #45a24a 87%, transparent 93%);
+}

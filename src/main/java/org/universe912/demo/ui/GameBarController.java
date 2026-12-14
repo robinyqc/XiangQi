@@ -1,4 +1,4 @@
-package org.universe912.demo;
+package org.universe912.demo.ui;
 
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
@@ -21,10 +21,11 @@ import javafx.scene.layout.VBox;
 import javafx.scene.control.TableRow;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.function.Consumer;
 
-import org.universe912.demo.SaveInfo;
 import org.universe912.demo.match.Game;
+import org.universe912.demo.ui.SaveInfo;
 
 public class GameBarController {
 
@@ -68,10 +69,15 @@ public class GameBarController {
     private AnchorPane savePane;
 
     @FXML
-    private TextField timeLimitField;
-
-    @FXML
     private Label usernameWhenLoading;
+
+    @FXML private Button btnLastGame;
+
+    @FXML private Label lastGameInfo;
+
+    @FXML private Button btnOpenSave;
+
+    private SaveInfo latestSave;
 
     public void setUsernameWhenLoading(String usernameWhenLoading) {
         this.usernameWhenLoading.setText(usernameWhenLoading);
@@ -102,7 +108,10 @@ public class GameBarController {
     @FXML private void createNewGame() {
         newGamePane.setVisible(true);
         saveNameField.clear();
-        timeLimitField.clear();
+    }
+
+    @FXML private void continueLastGame() {
+        if (latestSave != null) loadSaveAndStart(latestSave);
     }
 
     @FXML private void returnHomeFromNewGamePane() {
@@ -125,6 +134,7 @@ public class GameBarController {
     }
 
     public void initialize() {
+        btnOpenSave.disableProperty().bind(saveTable.getSelectionModel().selectedItemProperty().isNull());
         saveNameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
         saveIDColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         saveTimeColumn.setCellValueFactory(new PropertyValueFactory<>("time"));
@@ -162,7 +172,7 @@ public class GameBarController {
     }
 
     private SaveInfo selectedSave;
-    SaveInfo selectedSave() { return selectedSave; }
+    public SaveInfo selectedSave() { return selectedSave; }
     public void loadSaveAndStart(SaveInfo saveInfo) {
         selectedSave = saveInfo;
         onResult.accept(GameBarResult.GAME);
@@ -228,7 +238,29 @@ public class GameBarController {
         onResult.accept(GameBarResult.LOAD_LIST);
     }
 
-    void showSaves(SaveInfo[] saves) {
+    private static final Comparator<SaveInfo> RECENT = Comparator.comparing(SaveInfo::getTime)
+            .thenComparingLong(SaveInfo::getId).reversed();
+
+    void updateSaves(SaveInfo[] saves) {
+        saveData = FXCollections.observableArrayList(saves);
+        saveData.sort(RECENT);
+        updateLatest();
+    }
+
+    private void updateLatest() {
+        setSaveCountWhenLoading(saveData.size());
+        latestSave = saveData.stream().min(RECENT).orElse(null);
+        btnLastGame.setDisable(latestSave == null);
+        lastGameInfo.setText(latestSave == null ? "暂无可继续的对局"
+                : latestSave.getProgressString() + "   " + latestSave.getName());
+    }
+
+    @FXML private void openSave() {
+        var save = saveTable.getSelectionModel().getSelectedItem();
+        if (save != null) loadSaveAndStart(save);
+    }
+
+    public void showSaves(SaveInfo[] saves) {
         saveData = FXCollections.observableArrayList(saves);
         saveTable.setItems(saveData);
         saveTable.getSelectionModel().clearSelection();

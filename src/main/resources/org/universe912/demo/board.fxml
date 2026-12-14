@@ -7,9 +7,11 @@
 
 <StackPane xmlns="http://javafx.com/javafx/21"
            xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="org.universe912.demo.BoardController"
+           fx:controller="org.universe912.demo.ui.BoardController"
            alignment="CENTER"
-           style="-fx-background-color: #efebe4;">
+           style="-fx-background-color: #efebe4;"
+           stylesheets="@board.css"
+           >
     <padding>
         <Insets top="24.0" right="24.0" bottom="24.0" left="24.0"/>
     </padding>

@@ -27,4 +27,7 @@ module org.universe912.demo {
     exports org.universe912.demo.match.user;
     exports org.universe912.demo.board;
     exports org.universe912.demo.match;
+    exports org.universe912.demo.match.gameevent.proto;
+    exports org.universe912.demo.ui;
+    opens org.universe912.demo.ui to javafx.fxml;
 }

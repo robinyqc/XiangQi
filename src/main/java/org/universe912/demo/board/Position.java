@@ -1,6 +1,9 @@
 package org.universe912.demo.board;
 
-public record Position(int x, int y) {
+public record Position(
+    int x, // 行
+    int y  // 路
+) {
     public Position {
         if (x < 0 || x >= Board.ROW_COUNT
                 || y < 0 || y >= Board.COLUMN_COUNT) {

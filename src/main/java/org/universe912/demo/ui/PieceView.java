@@ -1,4 +1,4 @@
-package org.universe912.demo;
+package org.universe912.demo.ui;
 
 import org.universe912.demo.board.*;
 
@@ -32,41 +32,29 @@ public class PieceView extends StackPane {
         face.getStyleClass().add("piece-face");
         glyph.getStyleClass().addAll("piece-glyph", "piece-glyph-" + sideClass);
 
-        if (isRed) {
-            glyph.setText(
-                switch (piece.pieceType()) {
-                    case CHARIOT->"车";
-                    case HORSE->"马";
-                    case CANNON->"炮";
-                    case SOLDIER->"兵";
-                    case ADVISOR->"仕";
-                    case ELEPHANT->"相";
-                    case GENERAL->"帅";
-                }
-            );
-        }
-        else {
-            glyph.setText(
-                switch (piece.pieceType()) {
-                    case CHARIOT->"车";
-                    case HORSE->"马";
-                    case CANNON->"炮";
-                    case SOLDIER->"卒";
-                    case ADVISOR->"士";
-                    case ELEPHANT->"象";
-                    case GENERAL->"将";
-                }
-            );
-        }
+        glyph.setText(nameOf(piece));
 
         widthProperty().addListener(e -> updateGeometry());
         heightProperty().addListener(e -> updateGeometry());
     }
 
+    static String nameOf(Piece piece) {
+        boolean red = piece.pieceSide() == Side.RED;
+        return switch (piece.pieceType()) {
+            case CHARIOT -> "车";
+            case HORSE -> "马";
+            case CANNON -> "炮";
+            case SOLDIER -> red ? "兵" : "卒";
+            case ADVISOR -> red ? "仕" : "士";
+            case ELEPHANT -> red ? "相" : "象";
+            case GENERAL -> red ? "帅" : "将";
+        };
+    }   
+
     private void updateGeometry() {
         double size = Math.min(getWidth(), getHeight());
-        frame.setRadius(size * 0.46);
-        face.setRadius(size * 0.43);
+        frame.setRadius(size * 0.49);
+        face.setRadius(size * 0.475);
 
         glyph.setFont(Font.font("Songti SC", FontWeight.BOLD, size * 0.39));
     }
@@ -75,8 +63,8 @@ public class PieceView extends StackPane {
         if (selected) {
             DropShadow glow = new DropShadow();
             glow.setColor(color.deriveColor(1, 1, 1, 0.5));
-            glow.setRadius(12);
-            glow.setSpread(0.35);
+            glow.setRadius(5);
+            glow.setSpread(0.75);
             frame.setEffect(glow);
         } else {
             frame.setEffect(null);

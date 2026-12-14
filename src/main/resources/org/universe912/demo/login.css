@@ -1,4 +1,5 @@
 .login-page {
+    -fx-font-family: "Microsoft YaHei";
     -fx-background-color: #f8f5f1;
     -fx-padding: 12 24 36;
     -login-accent: #ba493d;
@@ -12,6 +13,21 @@
     -fx-background-radius: 6;
     -fx-border-color: #ddd6cf;
     -fx-border-radius: 6;
+    -fx-effect: dropshadow(gaussian, rgba(61, 41, 24, 0.12), 9, 0, 0, 4);
+}
+
+.login-note {
+    -fx-font-size: 14px;
+    -fx-text-fill: #79746f;
+}
+
+.login-tabs .tab-item-selected .tab-label {
+    -fx-text-fill: #ba493d;
+}
+
+.login-tabs>VBox,
+.login-action .button {
+    -fx-cursor: hand;
 }
 
 .login-card .text {
@@ -34,18 +50,15 @@
     -fx-pref-height: 46;
 }
 
-.login-tabs > VBox {
+.login-tabs>VBox {
     -fx-alignment: bottom-center;
-    -fx-spacing: 10;;
+    -fx-spacing: 10;
 }
 
 .login-tabs .tab-label {
     -fx-font-size: 15px;
-    -fx-text-fill: -login-ink;
+    -fx-text-fill: #2c2927;
 }
-
-.login-tabs .tab-item-selected .tab-label,
-
 
 .login-tabs .tab-line {
     -fx-min-height: 2;
@@ -54,7 +67,7 @@
 }
 
 .login-tabs .tab-item-selected .tab-line {
-    -fx-background-color: -login-accent;
+    -fx-background-color: #ba493d;
     -fx-background-insets: 0;
 }
 
@@ -86,8 +99,13 @@
 }
 
 .login-action {
-    -fx-padding: 16 0 0 0;
+    -fx-alignment: center;
+    -fx-padding: 18 0 0 0;
     -fx-spacing: 12;
+}
+
+#btnLogin:hover {
+    -fx-background-color: #ac392f;
 }
 
 #errorInfo {

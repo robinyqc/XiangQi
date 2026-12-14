@@ -1,4 +1,4 @@
-package org.universe912.demo;
+package org.universe912.demo.ui;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -6,13 +6,17 @@ import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 
+import org.universe912.demo.XiangQiApplication;
 import org.universe912.demo.match.Game;
+import org.universe912.demo.match.gameevent.proto.GameEvent;
 
 // TODO: SaveInfo
 public class SaveInfo {
     private String name;
     private long id;
     private LocalDateTime time;
+
+    private long moves;
 
     private Game game;
 
@@ -69,5 +73,19 @@ public class SaveInfo {
         return Arrays.stream(games)
                      .map(SaveInfo::fromGame)
                      .toArray(SaveInfo[]::new);
+    }
+
+    public String getProgressString() {
+        return "第 " + (moves/2 + 1) + " 回合   " + (moves % 2 == 0 ? "红方" : "黑方") + "行棋";
+    }
+
+    public static SaveInfo[] listForUser(long userId) {
+        SaveInfo[] saves = batchFromGame(Game.listGames(XiangQiApplication.sf, userId));
+        if (saves.length == 0) return saves;
+
+        for (SaveInfo save: saves) {
+            save.moves = GameEvent.countMove(XiangQiApplication.sf, save.game);
+        }
+        return saves;
     }
 }

@@ -1,4 +1,4 @@
-package org.universe912.demo;
+package org.universe912.demo.ui;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;

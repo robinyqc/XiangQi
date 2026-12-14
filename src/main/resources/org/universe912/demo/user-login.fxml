@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="org.universe912.demo.LoginController"
+           fx:controller="org.universe912.demo.ui.LoginController"
            styleClass="login-page" stylesheets="@login.css">
    <VBox styleClass="login-card" maxHeight="-Infinity">
       <VBox styleClass="login-heading" alignment="CENTER">

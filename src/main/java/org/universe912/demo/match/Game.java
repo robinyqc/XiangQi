@@ -56,6 +56,10 @@ public class Game {
         this.updatedAt = this.createdAt;
     }
 
+    public String getUsername() {
+        return user.getUsername();
+    }
+
     public String getName() {
         return this.name;
     }

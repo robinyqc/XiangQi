@@ -1,8 +1,10 @@
-package org.universe912.demo;
+package org.universe912.demo.ui;
 
 import java.util.ArrayList;
 import java.util.Objects;
+import java.util.function.Consumer;
 
+import org.universe912.demo.XiangQiApplication;
 import org.universe912.demo.board.Board;
 import org.universe912.demo.board.Check;
 import org.universe912.demo.board.CheckSignal;
@@ -19,6 +21,7 @@ import org.universe912.demo.match.gameevent.proto.GameEventStream;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.NumberBinding;
+import javafx.beans.property.BooleanProperty;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.geometry.VPos;
@@ -26,6 +29,7 @@ import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Cell;
+import javafx.scene.control.CheckBox;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
@@ -58,15 +62,24 @@ public final class BoardController {
     @FXML
     private GridPane cellGrid;
 
+    // private CheckBox showHints;
+
     private Game game;
     private GameEventStream gameEventStream;
 
     public void setGame(Game game) {
         GameEventStream stream = GameEventStream.load(XiangQiApplication.sf, game.getId());
-        Board restored = stream.replay();
+        board = stream.replay();
         this.game = game;
         this.gameEventStream = stream;
-        setBoard(restored);
+        render();
+    }
+
+    public Game getGame() {
+        return game;
+    }
+    public GameEventStream getGameEventStream() {
+        return gameEventStream;
     }
 
     private final CellView[][] cells = new CellView[ROW_COUNT][COLUMN_COUNT];
@@ -89,16 +102,18 @@ public final class BoardController {
     /**
      * Keeps the board at a 9:10 aspect ratio while fitting the current scene.
      */
-    public void bindToScene(Scene scene) {
-        Objects.requireNonNull(scene, "scene");
+    public void bindToContainer(Region container) {
+        Objects.requireNonNull(container, "container");
 
         NumberBinding availableWidth = Bindings.max(
-                0.0, scene.widthProperty().subtract(SCENE_PADDING * 2));
+                0.0, container.widthProperty().subtract(SCENE_PADDING * 2));
         NumberBinding availableHeight = Bindings.max(
-                0.0, scene.heightProperty().subtract(SCENE_PADDING * 2));
+                0.0, container.heightProperty().subtract(SCENE_PADDING * 2));
         NumberBinding boardWidth = Bindings.min(
                 availableWidth, availableHeight.multiply(ASPECT_RATIO));
 
+        boardSurface.prefWidthProperty().unbind();
+        boardSurface.prefHeightProperty().unbind();
         boardSurface.prefWidthProperty().bind(boardWidth);
         boardSurface.prefHeightProperty().bind(boardWidth.divide(ASPECT_RATIO));
     }
@@ -130,12 +145,6 @@ public final class BoardController {
         return board;
     }
 
-    public void setBoard(Board board) {
-        this.board = board;
-        clearSelection();
-        render();
-    }
-
     private PieceView pieceViewAt(CellView cell) {
         if (containsPiece(cell)) {
             return (PieceView)(cell.getChildren().get(0));
@@ -153,6 +162,7 @@ public final class BoardController {
             }
         }
         selectedCell = null;
+        updateHints();
     }
     
     private void select(CellView cell) {
@@ -162,9 +172,40 @@ public final class BoardController {
             selectedCell = cell;
             view.setSelected(true, Color.RED);
         }
+        updateHints();
     }
+
+    @FXML private void updateHints() {
+        for (CellView[] row : cells) {
+            for (CellView cell : row) {
+                cell.getStyleClass().removeAll("legal", "capture");
+                if (/*!showHints.isSelected() || */selectedCell == null || cell == selectedCell) continue;
+                var move = new Displacement(selectedCell.getPosition(), cell.getPosition());
+                if (Check.checkMove(board, move) == CheckSignal.ACCEPTED) {
+                    // TODO: Implement these two css style
+                    cell.getStyleClass().add(containsPiece(cell) ? "capture" : "legal");
+                }
+            }
+        }
+    }
+
     private boolean containsPiece(CellView cell) {
         return cell.getChildren().size() > 0;
+    }
+
+    private void addPieceAt(CellView cell, Piece piece) {
+        if (containsPiece(cell)) {
+            // TODO: 可以log或throw
+            System.err.println("在一个有棋子的地方放置棋子");
+        }
+        cell.getChildren().add(new PieceView(cell, piece));
+    }
+
+    private void deletePieceAt(CellView cell) {
+        if (!containsPiece(cell)) {
+            // TODO: 可以log/throw
+        }
+        cell.getChildren().clear();
     }
 
     public CheckSignal moveTo(CellView targetCell) {
@@ -172,6 +213,7 @@ public final class BoardController {
             new Displacement(selectedCell.getPosition(), targetCell.getPosition());
         CheckSignal checkSignal = Check.checkMove(board, displacement);
         if (checkSignal == CheckSignal.ACCEPTED) {           
+            onMove.accept(MoveNotation.format(board, displacement));
             ArrayList<GameEvent> events = new ArrayList<>();
             long seq = gameEventStream.getSeq();
 
@@ -189,13 +231,38 @@ public final class BoardController {
             events.add(new ChessMovedEvent(game, ++seq, displacement));
             events.add(new SideSwitchEvent(game, ++seq, board.currentSide));
 
-            setBoard(gameEventStream.commitTurn(
+            Piece piece = board.pieceAt(selectedCell.getPosition()).get();
+            if (containsPiece(targetCell)) {
+                deletePieceAt(targetCell);
+            }
+            addPieceAt(targetCell, piece);
+            deletePieceAt(selectedCell);
+
+            board = gameEventStream.commitTurn(
                 XiangQiApplication.sf, 
                 board, 
                 events.toArray(new GameEvent[]{})
-            ));
+            );
         }
         return checkSignal;
+    }
+
+    private Consumer<String> onMove;
+
+    public void setOnMove(Consumer<String> onMove) {
+        this.onMove = onMove;
+    }
+
+    public void undo() {
+        // TODO: 从stream获取这个displacement
+        // Displacement displacement = new Displacement(1, 2, 3, 4);
+        // TODO: 从stream获取这个棋子（如果被吃了）
+        // Piece piece = new Piece();
+        clearSelection();
+        
+        // cells[displacement.start().x()][displacement.start().y()];
+        
+        gameEventStream.stepBackwardUntilBlockingEvent(board);
     }
 
     private void createCells() {
@@ -206,7 +273,7 @@ public final class BoardController {
                 cell.setAlignment(Pos.CENTER);
                 cell.setPickOnBounds(true);
                 cell.setOnMouseClicked(e -> {
-                    
+                    System.err.println("amns");
                     if (selectedCell == null) {
                         if (!containsPiece(cell)) {
                             return ;
@@ -219,7 +286,7 @@ public final class BoardController {
                         switch (moveTo(cell)) {
                             case WRONG_CAP_SIDE -> select(cell);
                             case WRONG_MOV_SIDE-> {/*TODO: 可以抛出一些异常 */}
-                            case ACCEPTED->selectedCell = null;
+                            case ACCEPTED->clearSelection();
                             default-> {/* ILLEGAL_MOVE 啥都不做 */}
                         }
                     }

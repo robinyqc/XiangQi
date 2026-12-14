@@ -1,7 +1,8 @@
-package org.universe912.demo;
+package org.universe912.demo.ui;
 
 import java.util.function.Consumer;
 
+import org.universe912.demo.XiangQiApplication;
 import org.universe912.demo.match.user.User;
 import org.universe912.demo.match.user.exceptions.UserDuplicateException;
 import org.universe912.demo.match.user.exceptions.UserException;

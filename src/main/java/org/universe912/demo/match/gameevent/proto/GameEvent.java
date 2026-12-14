@@ -3,7 +3,9 @@ package org.universe912.demo.match.gameevent.proto;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.universe912.demo.board.Board;
+import org.universe912.demo.board.Displacement;
 import org.universe912.demo.match.Game;
+import org.universe912.demo.match.gameevent.ChessMovedEvent;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
@@ -90,6 +92,21 @@ public abstract class GameEvent {
     public void delete(SessionFactory sf) {
         sf.inTransaction(session -> {
             session.remove(this);
+        });
+    }
+
+    public static long countMove(SessionFactory sf, Game game) {
+        return sf.fromTransaction(session -> {
+            var cBuilder = session.getCriteriaBuilder();
+            var query = cBuilder.createQuery(GameEvent.class);
+            var event = query.from(GameEvent.class);
+
+            query.select(event).where(
+                cBuilder.equal(event.get("id").get("gameId"), game.getId()),
+                cBuilder.equal(event.type(), ChessMovedEvent.class)
+                );
+
+            return session.createSelectionQuery(query).getResultCount();
         });
     }
 }

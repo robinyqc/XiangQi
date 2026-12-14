@@ -30,6 +30,10 @@ public class ChessMovedEvent extends GameEvent {
         return GameEventType.CHESS_MOVED;
     }
 
+    public Displacement move() { 
+        return content.displacement();
+     }
+
     @Override 
     public void run(Board board) {
         board.move(content.displacement());

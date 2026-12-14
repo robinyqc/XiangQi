@@ -16,6 +16,12 @@ import org.universe912.demo.match.gameevent.SideSwitchEvent;
 import org.universe912.demo.match.gameevent.proto.GameEvent;
 import org.universe912.demo.match.gameevent.proto.GameEventStream;
 import org.universe912.demo.match.user.User;
+import org.universe912.demo.ui.BoardController;
+import org.universe912.demo.ui.GameBarController;
+import org.universe912.demo.ui.GameBarResult;
+import org.universe912.demo.ui.GameController;
+import org.universe912.demo.ui.LoginController;
+import org.universe912.demo.ui.SaveInfo;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,23 +35,23 @@ final class AppFlow {
     private final Stage stage;
     private final Scene loginScene;
     private final Scene gameBarScene;
-    private final Scene boardScene;
+    private final Scene gameScene;
     private final LoginController loginController;
     private final GameBarController gameBarController;
-    private final BoardController boardController;
+    private final GameController gameController;
     private final SessionFactory sf;
 
     private User currentUser;   
 
-    AppFlow(Stage stage, Scene loginScene, Scene gameBarScene, Scene boardScene,
-            LoginController lc, GameBarController gc, BoardController bc, SessionFactory sf) {
+    AppFlow(Stage stage, Scene loginScene, Scene gameBarScene, Scene gameScene,
+            LoginController lc, GameBarController gbc, GameController gc, SessionFactory sf) {
         this.stage = stage;
         this.loginScene = loginScene;
         this.gameBarScene = gameBarScene;
-        this.boardScene = boardScene;
+        this.gameScene = gameScene;
         this.loginController = lc;
-        this.gameBarController = gc;
-        this.boardController = bc;
+        this.gameBarController = gbc;
+        this.gameController = gc;
         this.sf = sf;
     }
 
@@ -108,9 +114,8 @@ final class AppFlow {
     }
 
     private void openBoard(Game game) {
-        boardController.setGame(game);
-        boardController.bindToScene(boardScene);
-        stage.setScene(boardScene);
+        gameController.setGame(game);
+        stage.setScene(gameScene);
     }
 
     private void openDiyWindow() throws Exception { System.err.println("DIY!"); }
@@ -143,9 +148,9 @@ public final class XiangQiApplication extends Application {
         URL gameBarUrl = Objects.requireNonNull(
                 XiangQiApplication.class.getResource("game-bar.fxml"),
                 "Missing game-bar.fxml");
-        URL boardUrl = Objects.requireNonNull(
-                XiangQiApplication.class.getResource("board.fxml"),
-                "Missing board.fxml");
+        URL gameUrl = Objects.requireNonNull(
+                XiangQiApplication.class.getResource("game.fxml"),
+                "Missing game.fxml");
         // URL userLoginUrl = Objects.requireNonNull(
         //         XiangQiApplication.class.getResource("user-login.fxml"),
         //         "Missing user-login.fxml");
@@ -181,10 +186,10 @@ public final class XiangQiApplication extends Application {
         GameBarController gameBarController = gameBarLoader.getController();
         gameBarScene.getStylesheets().add(stylesheet.toExternalForm());
 
-        FXMLLoader boardLoader = new FXMLLoader(boardUrl);
-        Scene boardScene = new Scene(boardLoader.load(), DEFAULT_WIDTH, DEFAULT_HEIGHT);
-        BoardController boardController = boardLoader.getController();
-        boardScene.getStylesheets().add(stylesheet.toExternalForm());
+        FXMLLoader gameLoader = new FXMLLoader(gameUrl);
+        Scene gameScene = new Scene(gameLoader.load(), DEFAULT_WIDTH, DEFAULT_HEIGHT);
+        GameController gameController = gameLoader.getController();
+        gameScene.getStylesheets().add(stylesheet.toExternalForm());
         
         stage.setTitle("中国象棋 · XiangQi");
         stage.setMinWidth(720);
@@ -192,9 +197,9 @@ public final class XiangQiApplication extends Application {
         stage.setScene(loginScene);
         // stage.setScene(gameBarScene);
 
-        new AppFlow(stage, loginScene, gameBarScene, boardScene,
+        new AppFlow(stage, loginScene, gameBarScene, gameScene,
             loginController, gameBarController, 
-            boardController, sf).bind();
+            gameController, sf).bind();
 
         stage.show();
     }

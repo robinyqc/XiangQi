@@ -7,7 +7,9 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.universe912.demo.XiangQiApplication;
 import org.universe912.demo.board.Board;
+import org.universe912.demo.board.Displacement;
 import org.universe912.demo.match.Game;
+import org.universe912.demo.match.gameevent.ChessMovedEvent;
 
 public class GameEventStream {
     private final List<GameEvent> gameEvents = new ArrayList<>();
@@ -44,7 +46,13 @@ public class GameEventStream {
         return board;
     }
 
-    /** 已经执行的最后一条事件的数据库序号，供下一手分配序号。 */
+    public List<Displacement> moves() {
+        return gameEvents.stream()
+                         .filter(ChessMovedEvent.class::isInstance)
+                         .map(event -> ((ChessMovedEvent) event).move())
+                         .toList();
+    }
+
     public long getSeq() {
         return cursor == 0 ? 0 : gameEvents.get(cursor - 1).getSeq();
     }
@@ -84,7 +92,6 @@ public class GameEventStream {
         moveTo(board, previousBoundary());
     }
 
-    // 换方事件属于刚走完的一手，回退时要连同移动和可能的吃子一起撤销。
     private int previousBoundary() {
         int start = Math.max(0, cursor - 1);
         while (start > 0 && !gameEvents.get(start - 1).isBlocking()) {

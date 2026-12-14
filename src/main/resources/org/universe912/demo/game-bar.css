@@ -1,30 +1,234 @@
 .gamebar-page {
-    -fx-background-color: #f8f5f1;
-    -fx-padding: 20 30;
-    -focus-accent: #ba493d;
-    -focus-ink: #2c2927;
+  -fx-font-family: "Microsoft YaHei";
+  -fx-font-size: 14px;
+  -ink: #302e2b;
+  -muted: #706860;
+  -accent: #bd4435;
+  -line: #dfd7ce;
+  -fx-background-color: #f9f6f3;
+  -fx-focus-color: -accent;
+  -fx-faint-focus-color: transparent;
 }
 
+.gamebar-page .text {
+  -fx-font-smoothing-type: gray;
+}
+.gamebar-header {
+  -fx-padding: 0 26;
+  -fx-pref-height: 55;
+  -fx-min-height: 44;
+  -fx-background-color: #fdfaf7;
+  -fx-border-color: transparent transparent -line;
+}
+.brand {
+  -fx-font-size: 16px;
+  -fx-font-weight: bold;
+  -fx-text-fill: -ink;
+}
+
+.gamebar-page .button {
+  -fx-background-color: transparent;
+  -fx-background-radius: 5;
+  -fx-background-insets: 0;
+  -fx-border-color: -line;
+  -fx-border-radius: 5;
+  -fx-cursor: hand;
+  -fx-text-fill: -ink;
+  -fx-padding: 6 13;
+  -fx-graphic-text-gap: 8;
+}
+.gamebar-page .button:hover {
+  -fx-background-color: #f4ede6;
+}
+.gamebar-page .button:pressed {
+  -fx-background-color: #ede3db;
+}
+.gamebar-page .button:focus-visible {
+  -fx-border-color: -accent;
+}
+
+.gamebar-page .account {
+  -fx-graphic-text-gap: 8;
+  -fx-text-fill: -ink;
+  -fx-font-size: 14px;
+}
+.account SVGPath,
+#btnLoad SVGPath {
+  -fx-fill: transparent;
+  -fx-stroke: #423d38;
+  -fx-stroke-width: 1.05;
+  -fx-stroke-line-cap: round;
+  -fx-stroke-line-join: round;
+}
+
+.center-area {
+  -fx-padding: 12 0;
+}
 .gamebar-card {
-    -fx-max-width: 500;
-    -fx-padding: 9 20 25;
-    -fx-background-color: #fcfaf8;
-    -fx-background-radius: 6;
-    -fx-border-color: #ddd6cf;
-    -fx-border-radius: 6;
+  -fx-max-width: 404;
+  -fx-padding: 0 51 22;
+  -fx-background-color: #fdfaf7;
+  -fx-background-radius: 9;
+  -fx-border-color: -line;
+  -fx-border-radius: 9;
+  -fx-effect: dropshadow(gaussian, rgba(61, 41, 24, 0.09), 9, 0, 0, 4);
 }
-
-.gamebar-card .text {
-    -fx-font-smoothing-type: gray;
-}
-
 .gamebar-heading {
-    -fx-pref-height: 108;
-    -fx-spacing: 10;
+  -fx-pref-height: 143;
+  -fx-spacing: 10;
+  -fx-padding: 2 0 0;
+}
+.gamebar-title {
+  -fx-font-size: 26px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #292724;
+}
+.gamebar-subtitle {
+  -fx-font-size: 15px;
+  -fx-text-fill: #7e756d;
+}
+.gamebar-actions .button {
+  -fx-pref-height: 55;
+  -fx-font-size: 19px;
+  -fx-font-weight: bold;
+  -fx-text-fill: -accent;
+  -fx-border-color: #dd6e60;
+}
+.gamebar-actions .button:hover {
+  -fx-background-color: #fbeee9;
+}
+.gamebar-actions .button:pressed {
+  -fx-background-color: #f6dfd7;
+}
+.gamebar-actions .button:disabled {
+  -fx-opacity: 0.57;
+}
+.gamebar-page .button.accent {
+  -fx-text-fill: white;
+  -fx-background-color: #bd4637;
+  -fx-border-color: #b74033;
+}
+.gamebar-page .button.accent:hover {
+  -fx-background-color: #ad392c;
+}
+.gamebar-page .button.accent:pressed {
+  -fx-background-color: #983227;
+}
+.gamebar-page .button.accent:focus-visible {
+  -fx-border-color: #732116;
+}
+#lastGameInfo {
+  -fx-pref-height: 69;
+  -fx-padding: 0 0 21;
+  -fx-text-fill: -muted;
+  -fx-font-size: 13.5px;
+}
+.rule {
+  -fx-min-height: 1;
+  -fx-pref-height: 1;
+  -fx-background-color: -line;
+}
+#btnLoad {
+  -fx-pref-height: 52;
+  -fx-padding: 0;
+  -fx-border-color: transparent;
+  -fx-graphic-text-gap: 10;
+  -fx-font-size: 15px;
+  -fx-text-fill: #524b45;
+}
+#btnLoad SVGPath {
+  -fx-stroke-width: 1.5;
+}
+#btnLoad:hover SVGPath {
+  -fx-stroke: -accent;
+}
+#btnLoad:hover {
+  -fx-text-fill: -accent;
+}
+.storage {
+  -fx-pref-height: 68;
+  -fx-min-height: 26;
+  -fx-text-fill: #a89f95;
+  -fx-font-size: 13px;
 }
 
-.gamebar-title {
-    -fx-font-size: 33px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #302f2e;
+.shade {
+  -fx-background-color: rgba(38, 29, 22, 0.21);
+}
+.shade .sheet {
+  -fx-padding: 19 22 18;
+  -fx-spacing: 9;
+  -fx-background-color: #fcf9f6;
+  -fx-background-radius: 9;
+  -fx-border-color: #c9beb3;
+  -fx-border-radius: 9;
+  -fx-effect: dropshadow(gaussian, rgba(43, 28, 18, 0.16), 12, 0, 0, 4);
+}
+.sheet .panel-title {
+  -fx-text-fill: -ink;
+  -fx-font-size: 22px;
+  -fx-font-weight: bold;
+}
+.sheet .muted, .owner .label {
+  -fx-text-fill: -muted;
+  -fx-font-size: 13px;
+}
+.owner {
+  -fx-padding: 0 0 7;
+}
+.field-row {
+  -fx-padding: 9 0 5;
+}
+.sheet .button, .sheet .text-field {
+  -fx-pref-height: 35;
+}
+.sheet .text-field {
+  -fx-background-color: #fffdfa;
+  -fx-background-radius: 5;
+  -fx-border-color: -line;
+  -fx-border-radius: 5;
+  -fx-padding: 4 11;
+}
+.sheet .text-field:focused {
+  -fx-border-color: #c1877e;
+}
+.sheet-actions {
+  -fx-padding: 14 0 0;
+  -fx-border-color: -line transparent transparent;
+}
+#btnDeleteCurrentSave {
+  -fx-text-fill: -accent;
+}
+#saveTable {
+  -fx-font-size: 13px;
+  -fx-background-color: transparent;
+  -fx-padding: 1;
+  -fx-border-color: -line;
+  -fx-border-radius: 6;
+  -fx-fixed-cell-size: 35;
+}
+#saveTable .column-header-background, #saveTable .column-header, #saveTable .filler,
+#saveTable .table-row-cell, #saveTable .table-cell {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent;
+}
+#saveTable .column-header {
+  -fx-pref-height: 35;
+  -fx-border-color: transparent transparent -line;
+}
+#saveTable .table-row-cell, #saveTable .table-cell {
+  -fx-text-fill: #302e2b;
+  -fx-alignment: center;
+}
+#saveTable .table-row-cell:filled:hover {
+  -fx-background-color: #f6f0eb;
+}
+#saveTable .table-row-cell:filled:selected {
+  -fx-background-color: #f7e6e0;
+  -fx-background-radius: 4;
+  -fx-border-color: #d58072;
+  -fx-border-radius: 4;
+}
+#home:disabled .button, #home:disabled .label {
+  -fx-opacity: 1;
 }
