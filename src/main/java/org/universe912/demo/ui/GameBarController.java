@@ -159,6 +159,8 @@ public class GameBarController {
         });
 
         saveTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
+            newNameVBox.setVisible(false);
+            newNameField.clear();
             if (newSelection != null) {
                 btnDeleteCurrentSave.setVisible(true);
                 btnModifySaveName.setVisible(true);
@@ -205,8 +207,15 @@ public class GameBarController {
         }
         else {
             var saveInfo = saveTable.getSelectionModel().getSelectedItem();
-            saveInfo.setName(newName);
+
             saveInfo.updateGameName(newName);
+            saveInfo.setName(newName);
+
+            saveTable.refresh();
+            updateLatest();
+
+            newNameVBox.setVisible(false);
+            newNameField.clear();
         }
     }
     @FXML private void deleteCurrentSave() {
@@ -241,7 +250,7 @@ public class GameBarController {
     private static final Comparator<SaveInfo> RECENT = Comparator.comparing(SaveInfo::getTime)
             .thenComparingLong(SaveInfo::getId).reversed();
 
-    void updateSaves(SaveInfo[] saves) {
+    public void updateSaves(SaveInfo[] saves) {
         saveData = FXCollections.observableArrayList(saves);
         saveData.sort(RECENT);
         updateLatest();

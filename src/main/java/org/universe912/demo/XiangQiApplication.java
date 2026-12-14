@@ -64,7 +64,7 @@ final class AppFlow {
         this.currentUser = user;
         gameBarController.setUsernameWhenLoading(user.getUsername());
         gameController.setUsername(user.getUsername());
-        gameBarController.setSaveCountWhenLoading(Game.countGames(sf, user.getId()));
+        gameBarController.updateSaves(SaveInfo.listForUser(user.getId()));
         stage.setScene(gameBarScene);
     }
 
@@ -90,11 +90,8 @@ final class AppFlow {
     }
 
     private void loadSaveList() {
-        Game[] games = Game.listGames(sf, currentUser.getId());
-        
-        SaveInfo[] saves = SaveInfo.batchFromGame(games);
-
-        gameBarController.showSaves(saves);
+        gameBarController.showSaves(SaveInfo.listForUser(currentUser.getId())
+    );
     }
 
     private void newGame() {
