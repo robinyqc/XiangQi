@@ -70,7 +70,7 @@
   -fx-pref-height: 1;
   -fx-background-color: -line;
 }
-#btnLoad {
+#btnLoad, #btnImport {
   -fx-pref-height: 52;
   -fx-padding: 0;
   -fx-border-color: transparent;
@@ -83,10 +83,11 @@
 #btnLoad:hover SVGPath {
   -fx-stroke: -accent;
 }
-#btnLoad:hover, #btnLoad:focus-visible {
+#btnLoad:hover, #btnLoad:focus-visible,
+#btnImport:hover, #btnImport:focus-visible {
   -fx-text-fill: -accent;
 }
-#btnLoad:focus-visible {
+#btnLoad:focus-visible, #btnImport:focus-visible {
   -fx-border-color: -accent;
 }
 .storage {

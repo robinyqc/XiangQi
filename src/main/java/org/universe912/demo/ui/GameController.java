@@ -7,8 +7,10 @@ import org.universe912.demo.board.Board;
 import org.universe912.demo.board.Displacement;
 import org.universe912.demo.board.Side;
 import org.universe912.demo.match.Game;
+import org.universe912.demo.match.GameSave;
 import org.universe912.demo.match.gameevent.GameStartedEvent;
 
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.css.PseudoClass;
@@ -20,9 +22,12 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 
 public class GameController {
@@ -41,11 +46,14 @@ public class GameController {
     @FXML private TableColumn<Round, String> redColumn;
     @FXML private TableColumn<Round, String> blackColumn;
     @FXML private Button btnUndo;
+    @FXML private Button btnExport;
 
+    private final PauseTransition copyFeedback = new PauseTransition(Duration.seconds(2));
     private int moveCount;
 
     @FXML
     private void initialize() {
+        copyFeedback.setOnFinished(event -> btnExport.setText("复制存档码"));
         gameArea.maxWidthProperty().bind(playArea.heightProperty().multiply(1.7));
         gameArea.maxHeightProperty().bind(playArea.widthProperty().multiply(0.64));
         sidePanel.prefWidthProperty().bind(gameArea.widthProperty().multiply(0.336));
@@ -80,6 +88,7 @@ public class GameController {
     }
 
     private void updateTurn() {
+        resetCopyFeedback();
         boolean red = boardController.getBoard().currentSide == Side.RED;
         roundNumber.setText("第 " + (moveCount / 2 + 1) + " 回合");
         currentSideView.setText(red ? "红方行棋" : "黑方行棋");
@@ -147,6 +156,31 @@ public class GameController {
                 returnGameBar();
             }
         });
+    }
+
+    private void resetCopyFeedback() {
+        copyFeedback.stop();
+        btnExport.setText("复制存档码");
+    }
+
+    @FXML
+    private void export() {
+        try {
+            var content = new ClipboardContent();
+            content.putString(GameSave.exportToString(XiangQiApplication.sf, boardController.getGame()));
+            if (!Clipboard.getSystemClipboard().setContent(content)) {
+                throw new IllegalStateException("无法写入剪贴板，请重试。");
+            }
+            btnExport.setText("存档已复制");
+            copyFeedback.playFromStart();
+        } catch (RuntimeException e) {
+            resetCopyFeedback();
+            var alert = new Alert(AlertType.ERROR);
+            alert.initOwner(playArea.getScene().getWindow());
+            alert.setHeaderText("复制存档码失败");
+            alert.setContentText("请确认剪贴板可用后重试。");
+            alert.showAndWait();
+        }
     }
 
     private Runnable onReturnHome = () -> {};

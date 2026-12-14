@@ -115,6 +115,10 @@ public class GameBarController {
         if (latestSave != null) loadSaveAndStart(latestSave);
     }
 
+    @FXML private void importGame() {
+        onResult.accept(GameBarResult.IMPORT_GAME);
+    }
+
     @FXML private void returnHomeFromNewGamePane() {
         newGamePane.setVisible(false);
     }

@@ -28,7 +28,10 @@
             </VBox>
             <Label fx:id="lastGameInfo" text="暂无可继续的对局" />
             <Region styleClass="rule" />
-            <Button fx:id="btnLoad" text="读取存档" onAction="#loadGame" maxWidth="Infinity"></Button>
+            <HBox>
+               <Button fx:id="btnLoad" text="读取存档" onAction="#loadGame" prefWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+               <Button fx:id="btnImport" text="从剪贴板导入" onAction="#importGame" prefWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+            </HBox>
          </VBox>
       </StackPane>
    </VBox>

@@ -8,6 +8,7 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 import org.universe912.demo.match.Game;
+import org.universe912.demo.match.GameSave;
 import org.universe912.demo.match.gameevent.ChessDiedEvent;
 import org.universe912.demo.match.gameevent.ChessMovedEvent;
 import org.universe912.demo.match.gameevent.GameEndedEvent;
@@ -29,6 +30,8 @@ import java.nio.file.Path;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.input.Clipboard;
 import javafx.stage.Stage;
 
 final class AppFlow {
@@ -103,6 +106,7 @@ final class AppFlow {
                 case NEW_GAME -> {
                     newGame();
                 }
+                case IMPORT_GAME -> importGame();
             }
         } catch (Exception e) {
             showError(e);
@@ -123,6 +127,33 @@ final class AppFlow {
         gameEventStream.commitTurn(sf, gameEventStream.replay(), new GameStartedEvent(game, 0));
 
         openBoard(game);
+    }
+
+    private void importGame() {
+        Game game;
+        try {
+            String code = Clipboard.getSystemClipboard().getString();
+            if (code == null || code.isBlank()) {
+                showImportError("剪贴板里没有文字，请先复制存档码。");
+                return;
+            }
+            game = GameSave.importFromString(sf, currentUser, code);
+        } catch (IllegalArgumentException e) {
+            showImportError("存档码无效或不完整，请重新复制。");
+            return;
+        } catch (RuntimeException e) {
+            showImportError("无法读取剪贴板或保存对局，请重试。");
+            return;
+        }
+        openBoard(game);
+    }
+
+    private void showImportError(String message) {
+        var alert = new Alert(Alert.AlertType.ERROR);
+        alert.initOwner(stage);
+        alert.setHeaderText("导入存档失败");
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
     private void startGame(SaveInfo save) {
@@ -167,8 +198,8 @@ public final class XiangQiApplication extends Application {
                 XiangQiApplication.class.getResource("game-bar.fxml"),
                 "Missing game-bar.fxml");
         URL gameUrl = Objects.requireNonNull(
-                XiangQiApplication.class.getResource("game.fxml"),
-                "Missing game.fxml");
+                XiangQiApplication.class.getResource("game-view.fxml"),
+                "Missing game-view.fxml");
         // URL userLoginUrl = Objects.requireNonNull(
         //         XiangQiApplication.class.getResource("user-login.fxml"),
         //         "Missing user-login.fxml");
