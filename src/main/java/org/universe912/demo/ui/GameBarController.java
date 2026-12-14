@@ -176,7 +176,7 @@ public class GameBarController {
     public SaveInfo selectedSave() { return selectedSave; }
     public void loadSaveAndStart(SaveInfo saveInfo) {
         selectedSave = saveInfo;
-        savePane.setVisible(false);
+        loadPane.setVisible(false);
         onResult.accept(GameBarResult.GAME);
     }
 
