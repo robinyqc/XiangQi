@@ -3,16 +3,17 @@ package org.universe912.demo;
 import java.util.function.Consumer;
 
 import org.universe912.demo.match.user.User;
+import org.universe912.demo.match.user.exceptions.UserDuplicateException;
+import org.universe912.demo.match.user.exceptions.UserException;
 
 import javafx.fxml.FXML;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Region;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.control.PasswordField;
-import javafx.scene.text.Text;
 
 public class LoginController {
 
@@ -24,12 +25,13 @@ public class LoginController {
     
     @FXML private HBox confirmHBox; 
     @FXML private Button btnLogin;
-    @FXML private Text errorInfo;
+    @FXML private Label errorInfo;
 
     private boolean isLogin = true;
 
     @FXML
     private void switchToLogin(MouseEvent event) {
+        errorInfo.setVisible(false);
         loginTab.getStyleClass().setAll("tab-item-selected");
         registerTab.getStyleClass().setAll("tab-item-unselected");
 
@@ -41,6 +43,7 @@ public class LoginController {
 
     @FXML
     private void switchToRegister(MouseEvent event) {
+        errorInfo.setVisible(false);
         loginTab.getStyleClass().setAll("tab-item-unselected");
         registerTab.getStyleClass().setAll("tab-item-selected");
 
@@ -66,30 +69,34 @@ public class LoginController {
         this.onResult = onResult;
     }
 
+    private void showError(String message) {
+        errorInfo.setText(message);
+        errorInfo.setVisible(true);
+    }
+
     @FXML
-    private void handleLogin() throws Exception {
+    private void handleLogin() {
         String username = getUsername();
         String password = getPassword();
-        boolean isCorrectAccount = false;
-        if (isLogin) {
-            User user = User.login(XiangQiApplication.sf, username, password);
-            onResult.accept(user);
+        if (!isLogin && !password.equals(getConfirmation())) {
+            showError("两次输入的密码不一致");
+            return;
         }
-        else {
-            String confirm = getConfirmation();
-            if (confirm.equals(password)) {
-                isCorrectAccount = true;
-            }
 
-            User user = User.register(XiangQiApplication.sf, username, password);
+        User user;
+        try {
+            user = isLogin
+                    ? User.login(XiangQiApplication.sf, username, password)
+                    : User.register(XiangQiApplication.sf, username, password);
+        } catch (UserDuplicateException e) {
+            showError("该账号已存在");
+            return;
+        } catch (UserException e) {
+            showError("账号或密码不正确");
+            return;
+        }
 
-            onResult.accept(user);
-        }
-        if (isCorrectAccount) {
-            errorInfo.setVisible(false);
-        }
-        else {
-            errorInfo.setVisible(true);
-        }
+        errorInfo.setVisible(false);
+        onResult.accept(user);
     }
 }

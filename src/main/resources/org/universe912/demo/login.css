@@ -1,0 +1,116 @@
+.login-page {
+    -fx-background-color: #f8f5f1;
+    -fx-padding: 12 24 36;
+    -login-accent: #ba493d;
+    -login-ink: #2c2927;
+}
+
+.login-card {
+    -fx-max-width: 390;
+    -fx-padding: 9 20 25;
+    -fx-background-color: #fcfaf8;
+    -fx-background-radius: 6;
+    -fx-border-color: #ddd6cf;
+    -fx-border-radius: 6;
+}
+
+/* AI Used */
+.login-card .text {
+    -fx-font-smoothing-type: gray;
+}
+
+.login-heading {
+    -fx-pref-height: 108;
+    -fx-spacing: 10;
+}
+
+.login-title {
+    -fx-font-size: 33px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #302f2e;
+}
+
+.login-tabs {
+    -fx-min-height: 38;
+    -fx-pref-height: 46;
+}
+
+.login-tabs > VBox {
+    -fx-alignment: bottom-center;
+    -fx-spacing: 10;;
+}
+
+.login-tabs .tab-label {
+    -fx-font-size: 15px;
+    -fx-text-fill: -login-ink;
+}
+
+.login-tabs .tab-item-selected .tab-label,
+
+
+.login-tabs .tab-line {
+    -fx-min-height: 2;
+    -fx-background-color: #e8e3de;
+    -fx-background-insets: 1 0 0 0;
+}
+
+.login-tabs .tab-item-selected .tab-line {
+    -fx-background-color: -login-accent;
+    -fx-background-insets: 0;
+}
+
+.login-field {
+    -fx-pref-height: 85;
+    -fx-alignment: bottom-left;
+    -fx-spacing: 6;
+}
+
+.login-field .label {
+    -fx-padding: 0 0 0 4;
+    -fx-font-size: 12px;
+    -fx-text-fill: -login-ink;
+}
+
+.login-field .text-field {
+    -fx-pref-height: 40;
+    -fx-padding: 4 11;
+    -fx-font-size: 15px;
+    -fx-text-fill: -login-ink;
+    -fx-prompt-text-fill: #a29b95;
+    -fx-background-color: transparent;
+    -fx-border-color: #c9c1ba;
+    -fx-border-radius: 6;
+}
+
+.login-field .text-field:focused {
+    -fx-border-color: -login-accent;
+}
+
+.login-action {
+    -fx-padding: 16 0 0 0;
+    -fx-spacing: 12;
+}
+
+#errorInfo {
+    -fx-alignment: center;
+    -fx-pref-height: 32;
+    -fx-min-height: 28;
+    -fx-font-size: 13px;
+    -fx-text-fill: -login-accent;
+    -fx-background-color: #f7f3f0;
+    -fx-background-radius: 5;
+    -fx-border-color: #efe7e0;
+    -fx-border-radius: 5;
+}
+
+#btnLogin {
+    -fx-pref-height: 40;
+    -fx-min-height: 38;
+    -fx-font-size: 16px;
+    -fx-text-fill: white;
+    -fx-background-color: -login-accent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 5;
+    -fx-border-color: #aa372c;
+    -fx-border-radius: 5;
+}
