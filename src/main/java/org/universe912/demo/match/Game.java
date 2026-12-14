@@ -121,6 +121,10 @@ public class Game {
         this.name = name;
     }
 
+    public boolean isFinished() {
+        return isFinished;
+    }
+
     public void setFinished(boolean isFinished) {
         this.isFinished = isFinished;
     }

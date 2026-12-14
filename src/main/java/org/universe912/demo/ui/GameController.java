@@ -8,6 +8,7 @@ import org.universe912.demo.board.Displacement;
 import org.universe912.demo.board.Side;
 import org.universe912.demo.match.Game;
 import org.universe912.demo.match.GameSave;
+import org.universe912.demo.match.gameevent.GameEndedEvent;
 import org.universe912.demo.match.gameevent.GameStartedEvent;
 
 import javafx.animation.PauseTransition;
@@ -146,13 +147,19 @@ public class GameController {
         confirmBox.setContentText("确认认负？");
         confirmBox.showAndWait().ifPresent(button -> {
             if (button == ButtonType.OK) {
-                // TODO: 处理认输
-                boardController.getGame().persistFinished(XiangQiApplication.sf, true);
+                Side winner = boardController.getBoard().currentSide == Side.RED ? Side.BLACK : Side.RED;
+                long seq = boardController.getGameEventStream().getSeq() + 1;
+                XiangQiApplication.sf.inTransaction(session -> {
+                    Game game = session.find(Game.class, boardController.getGame().getId());
+                    new GameEndedEvent(game, seq, winner).persist(session);
+                    game.setFinished(true);
+                    game.markSaved();
+                });
+
                 Alert winnerInfo = new Alert(AlertType.INFORMATION);
                 winnerInfo.setTitle("游戏结束！");
-                winnerInfo.setContentText("胜方是：" + 
-                    (boardController.getGameEventStream().replay().currentSide
-                        == Side.RED ? "黑方！" : "红方！"));
+                winnerInfo.setContentText("胜方是：" + (winner == Side.RED ? "红方！" : "黑方！"));
+                winnerInfo.showAndWait();
                 returnGameBar();
             }
         });

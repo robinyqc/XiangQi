@@ -4,10 +4,12 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Arrays;
-import java.util.List;
 
 import org.universe912.demo.XiangQiApplication;
 import org.universe912.demo.match.Game;
+import org.universe912.demo.match.gameevent.ChessMovedEvent;
+import org.universe912.demo.match.gameevent.GameEndedEvent;
+import org.universe912.demo.match.gameevent.content.GameEndedEventContent;
 import org.universe912.demo.match.gameevent.proto.GameEvent;
 
 // TODO: SaveInfo
@@ -17,6 +19,7 @@ public class SaveInfo {
     private LocalDateTime time;
 
     private long moves;
+    private GameEndedEventContent result;
 
     private Game game;
 
@@ -76,15 +79,29 @@ public class SaveInfo {
     }
 
     public String getProgressString() {
-        return "第 " + (moves/2 + 1) + " 回合   " + (moves % 2 == 0 ? "红方" : "黑方") + "行棋";
+        String round = "第 " + (moves / 2 + 1) + " 回合   ";
+        if (!game.isFinished()) {
+            return round + (moves % 2 == 0 ? "红方行棋" : "黑方行棋");
+        }
+        if (result == null) return round + "已结束";
+        return round + switch (result.winSide()) {
+            case RED -> "红方胜";
+            case BLACK -> "黑方胜";
+            case null -> "和棋";
+        };
     }
 
     public static SaveInfo[] listForUser(long userId) {
         SaveInfo[] saves = batchFromGame(Game.listGames(XiangQiApplication.sf, userId));
-        if (saves.length == 0) return saves;
-
-        for (SaveInfo save: saves) {
-            save.moves = GameEvent.countMove(XiangQiApplication.sf, save.game);
+        for (SaveInfo save : saves) {
+            var events = GameEvent.loadsEventFromDataBase(XiangQiApplication.sf, save.id);
+            for (GameEvent event : events) {
+                if (event instanceof ChessMovedEvent) {
+                    save.moves++;
+                } else if (event instanceof GameEndedEvent end) {
+                    save.result = end.content();
+                }
+            }
         }
         return saves;
     }
