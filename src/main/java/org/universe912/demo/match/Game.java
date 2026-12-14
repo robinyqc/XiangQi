@@ -2,7 +2,8 @@ package org.universe912.demo.match;
 
 import org.hibernate.SessionFactory;
 import org.universe912.demo.board.Board;
-import org.universe912.demo.match.gameevent.proto.GameEvent;
+import org.universe912.demo.match.gameevent.GameStartedEvent;
+import org.universe912.demo.match.gameevent.proto.GameEventStream;
 import org.universe912.demo.match.user.User;
 
 import jakarta.persistence.Column;
@@ -67,6 +68,11 @@ public class Game {
         return this.updatedAt;
     }
 
+    public long markSaved() {
+        updatedAt = System.currentTimeMillis();
+        return updatedAt;
+    }
+
     public long persist(SessionFactory sf) {
         return sf.fromTransaction(session -> {
             session.persist(this);
@@ -101,15 +107,7 @@ public class Game {
 }
 
     public static Board loadsFromDatabase(SessionFactory sf, long gameId) {
-        GameEvent[] gameEvents = GameEvent.loadsEventFromDataBase(sf, gameId);
-
-        Board board = new Board();
-
-        for (GameEvent gameEvent: gameEvents ) {
-            gameEvent.run(board);
-        }
-
-        return board;
+        return GameEventStream.load(sf, gameId).replay();
     }
 
     public void setName(String name) {
@@ -118,7 +116,8 @@ public class Game {
 
     public void update(SessionFactory sf) {
         sf.inTransaction(session -> {
-            session.merge(this);
+            Game save = session.find(Game.class, getId());
+            save.setName(name);
         });
     }
 

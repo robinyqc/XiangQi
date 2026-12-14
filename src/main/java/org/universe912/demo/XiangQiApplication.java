@@ -14,6 +14,7 @@ import org.universe912.demo.match.gameevent.GameEndedEvent;
 import org.universe912.demo.match.gameevent.GameStartedEvent;
 import org.universe912.demo.match.gameevent.SideSwitchEvent;
 import org.universe912.demo.match.gameevent.proto.GameEvent;
+import org.universe912.demo.match.gameevent.proto.GameEventStream;
 import org.universe912.demo.match.user.User;
 
 import java.nio.file.Files;
@@ -93,15 +94,25 @@ final class AppFlow {
         Game game = new Game(currentUser, gameBarController.askSaveName());
 
         game.persist(sf);
-        
+        GameEventStream gameEventStream = GameEventStream.load(sf, game.getId());
+
+        gameEventStream.commitTurn(sf, gameEventStream.replay(), new GameStartedEvent(game, 0));
+
+        openBoard(game);
+    }
+
+    private void startGame(SaveInfo save) {
+        Game game = sf.fromTransaction(session -> session.find(Game.class, save.getId()));
+
+        openBoard(game);
+    }
+
+    private void openBoard(Game game) {
         boardController.setGame(game);
         boardController.bindToScene(boardScene);
-        boardController.setBoard(BoardTestApplication.createInitialBoard());
         stage.setScene(boardScene);
     }
 
-    private void startGame(SaveInfo save) throws Exception { 
-    }
     private void openDiyWindow() throws Exception { System.err.println("DIY!"); }
     private void showError(Exception e) {  }
 }

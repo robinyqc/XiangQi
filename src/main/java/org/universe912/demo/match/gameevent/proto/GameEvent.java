@@ -46,6 +46,10 @@ public abstract class GameEvent {
     public long getSeq() {
         return this.id.seq();
     }
+
+    long getGameId() {
+        return id.gameId();
+    }
     
     public abstract void run(Board board);
 
@@ -68,17 +72,19 @@ public abstract class GameEvent {
     }
 
     public static GameEvent[] loadsEventFromDataBase(SessionFactory sf, long gameId) {
-        return sf.fromTransaction(session -> {
-            var cb = session.getCriteriaBuilder();
-            var query = cb.createQuery(GameEvent.class);
-            var gameEvent = query.from(GameEvent.class);
+        return sf.fromTransaction(session -> loadEvents(session, gameId));
+    }
 
-            query.select(gameEvent)
-                 .where(cb.equal(gameEvent.get("id").get("gameId"), gameId))
-                 .orderBy(cb.asc(gameEvent.get("id").get("seq")));
-                
-            return session.createSelectionQuery(query).getResultList().toArray(new GameEvent[]{});
-        });
+    public static GameEvent[] loadEvents(Session session, long gameId) {
+        var cb = session.getCriteriaBuilder();
+        var query = cb.createQuery(GameEvent.class);
+        var gameEvent = query.from(GameEvent.class);
+
+        query.select(gameEvent)
+             .where(cb.equal(gameEvent.get("id").get("gameId"), gameId))
+             .orderBy(cb.asc(gameEvent.get("id").get("seq")));
+
+        return session.createSelectionQuery(query).getResultList().toArray(GameEvent[]::new);
     }
 
     public void delete(SessionFactory sf) {

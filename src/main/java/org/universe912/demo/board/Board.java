@@ -35,6 +35,11 @@ public class Board {
         return new Board(pieces, currentSide);
     }
 
+    public void copyFrom(Board source) {
+        copyPieces(source.pieces, pieces);
+        currentSide = source.currentSide;
+    }
+
     public void setPieceAt(Position position, Piece piece) {
         pieces[position.x()][position.y()] = piece;
     }
@@ -50,10 +55,14 @@ public class Board {
 
     private static Piece[][] copyPieces(Piece[][] source) {
         Piece[][] copy = new Piece[ROW_COUNT][COLUMN_COUNT];
+        copyPieces(source, copy);
+        return copy;
+    }
+
+    private static void copyPieces(Piece[][] source, Piece[][] copy) {
         for (int row = 0; row < ROW_COUNT; row++) {
             System.arraycopy(source[row], 0, copy[row], 0, COLUMN_COUNT);
         }
-        return copy;
     }
 
     public void move(Displacement displacement) {

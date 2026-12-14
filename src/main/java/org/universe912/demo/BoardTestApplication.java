@@ -4,10 +4,7 @@ import java.net.URL;
 import java.util.Objects;
 
 import org.universe912.demo.board.Board;
-import org.universe912.demo.board.Piece;
-import org.universe912.demo.board.PieceType;
-import org.universe912.demo.board.Position;
-import org.universe912.demo.board.Side;
+import org.universe912.demo.match.gameevent.GameStartedEvent;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -46,48 +43,7 @@ public final class BoardTestApplication extends Application {
     }
 
     public static Board createInitialBoard() {
-        Board board = new Board();
-        setupSide(board, Side.BLACK, 0, 2, 3);
-        setupSide(board, Side.RED, 9, 7, 6);
-        return board;
-    }
-
-    private static void setupSide(
-            Board board,
-            Side side,
-            int backRow,
-            int cannonRow,
-            int soldierRow) {
-        PieceType[] backRank = {
-            PieceType.CHARIOT,
-            PieceType.HORSE,
-            PieceType.ELEPHANT,
-            PieceType.ADVISOR,
-            PieceType.GENERAL,
-            PieceType.ADVISOR,
-            PieceType.ELEPHANT,
-            PieceType.HORSE,
-            PieceType.CHARIOT
-        };
-
-        for (int column = 0; column < backRank.length; column++) {
-            board.setPieceAt(
-                    Position.of(backRow, column),
-                    Piece.of(backRank[column], side));
-        }
-
-        board.setPieceAt(
-                Position.of(cannonRow, 1),
-                Piece.of(PieceType.CANNON, side));
-        board.setPieceAt(
-                Position.of(cannonRow, 7),
-                Piece.of(PieceType.CANNON, side));
-
-        for (int column = 0; column < 9; column += 2) {
-            board.setPieceAt(
-                    Position.of(soldierRow, column),
-                    Piece.of(PieceType.SOLDIER, side));
-        }
+        return GameStartedEvent.initialBoard();
     }
 
     public static void main(String[] args) {

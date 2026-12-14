@@ -59,12 +59,15 @@ public final class BoardController {
     private GridPane cellGrid;
 
     private Game game;
-    public void setGame(Game game) {
-        this.game = game;
-        gameEventStream = new GameEventStream(GameEvent.loadsEventFromDataBase(XiangQiApplication.sf, game.getId()));
-    }
-
     private GameEventStream gameEventStream;
+
+    public void setGame(Game game) {
+        GameEventStream stream = GameEventStream.load(XiangQiApplication.sf, game.getId());
+        Board restored = stream.replay();
+        this.game = game;
+        this.gameEventStream = stream;
+        setBoard(restored);
+    }
 
     private final CellView[][] cells = new CellView[ROW_COUNT][COLUMN_COUNT];
 
@@ -170,7 +173,7 @@ public final class BoardController {
         CheckSignal checkSignal = Check.checkMove(board, displacement);
         if (checkSignal == CheckSignal.ACCEPTED) {           
             ArrayList<GameEvent> events = new ArrayList<>();
-            int seq = gameEventStream.getSeq();
+            long seq = gameEventStream.getSeq();
 
             if (containsPiece(targetCell)) {
                 Piece captured = board.pieceAt(targetCell.getPosition()).orElseThrow();
