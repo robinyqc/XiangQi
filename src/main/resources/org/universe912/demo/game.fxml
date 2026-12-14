@@ -48,7 +48,7 @@
             prefWidth="960" prefHeight="720" styleClass="game-page" stylesheets="@game.css">
     <top>
         <HBox styleClass="game-header" alignment="CENTER_LEFT">
-            <Button fx:id="btnReturnGameBar" text="首页" disable="true">
+            <Button fx:id="btnReturnGameBar" text="首页" onAction="#returnGameBar">
                 <graphic><SVGPath content="M 7 1 L 3 5 L 7 9" /></graphic>
             </Button>
             <Region HBox.hgrow="ALWAYS" />
