@@ -258,12 +258,15 @@ public final class BoardController {
         // Displacement displacement = new Displacement(1, 2, 3, 4);
         // TODO: 从stream获取这个棋子（如果被吃了）
         // Piece piece = new Piece();
+        if (gameEventStream.moves().isEmpty()) {
+            return ;
+        }
         clearSelection();
         
-        // cells[displacement.start().x()][displacement.start().y()];
         Displacement displacement = gameEventStream.moves().getLast().rollback();
-        Piece origin = board.pieceAt(displacement.start()).get();
-        gameEventStream.stepBackwardUntilBlockingEvent(board);
+        // cells[displacement.start().x()][displacement.start().y()];
+        Piece origin = board.pieceAt(displacement.start()).get().clone();
+        gameEventStream.popUntilBlockingEvent(board);
         var revive = board.pieceAt(displacement.start());
         deletePieceAt(cells[displacement.start().x()][displacement.start().y()]);
         addPieceAt(cells[displacement.target().x()][displacement.target().y()], origin);
@@ -280,7 +283,6 @@ public final class BoardController {
                 cell.setAlignment(Pos.CENTER);
                 cell.setPickOnBounds(true);
                 cell.setOnMouseClicked(e -> {
-                    System.err.println("amns");
                     if (selectedCell == null) {
                         if (!containsPiece(cell)) {
                             return ;
