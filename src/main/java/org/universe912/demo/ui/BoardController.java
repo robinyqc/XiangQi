@@ -202,9 +202,25 @@ public final class BoardController {
     }
 
     public void undo() {
+        // TODO: 从stream获取这个displacement
+        // Displacement displacement = new Displacement(1, 2, 3, 4);
+        // TODO: 从stream获取这个棋子（如果被吃了）
+        // Piece piece = new Piece();
+        if (gameEventStream.moves().isEmpty()) {
+            return ;
+        }
         clearSelection();
-        gameEventStream.stepBackwardUntilBlockingEvent(board);
-        render();
+        
+        Displacement displacement = gameEventStream.moves().getLast().rollback();
+        // cells[displacement.start().x()][displacement.start().y()];
+        Piece origin = board.pieceAt(displacement.start()).get().clone();
+        gameEventStream.popUntilBlockingEvent(board);
+        var revive = board.pieceAt(displacement.start());
+        deletePieceAt(cells[displacement.start().x()][displacement.start().y()]);
+        addPieceAt(cells[displacement.target().x()][displacement.target().y()], origin);
+        if (revive.isPresent()) {
+            addPieceAt(cells[displacement.start().x()][displacement.start().y()], revive.get());
+        }
     }
 
     private void createCells() {
@@ -217,10 +233,11 @@ public final class BoardController {
                 cell.setAlignment(Pos.CENTER);
                 cell.setPickOnBounds(true);
                 cell.setOnMouseClicked(e -> {
-                    if (selectedCell == cell) {
-                        clearSelection();
-                    } else if (selectedCell == null) {
-                        if (containsPiece(cell) && board.pieceAt(cell.getPosition()).orElseThrow().pieceSide() == board.currentSide) {
+                    if (selectedCell == null) {
+                        if (!containsPiece(cell)) {
+                            return ;
+                        }
+                        if (board.pieceAt(cell.getPosition()).get().pieceSide() == board.currentSide) {
                             select(cell);
                         }
                     } else if (moveTo(cell) == CheckSignal.WRONG_CAP_SIDE) {
