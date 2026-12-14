@@ -33,9 +33,6 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.RowConstraints;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.CycleMethod;
-import javafx.scene.paint.LinearGradient;
-import javafx.scene.paint.Stop;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
@@ -47,6 +44,7 @@ public final class BoardController {
     private static final int COLUMN_COUNT = 9;
     private static final double ASPECT_RATIO = (double) COLUMN_COUNT / ROW_COUNT;
     private static final double SCENE_PADDING = 24.0;
+    private static final Color BOARD_INK = Color.web("#67513f");
 
     @FXML
     private StackPane boardSurface;
@@ -139,41 +137,27 @@ public final class BoardController {
         return board;
     }
 
-    private PieceView pieceViewAt(CellView cell) {
-        if (containsPiece(cell)) {
-            return (PieceView)(cell.getChildren().get(0));
-        }
-        return null;
-    }
-
     private CellView selectedCell;
 
     private void clearSelection() {
-        if (selectedCell != null) {
-            PieceView view = pieceViewAt(selectedCell);
-            if (view != null) {
-                view.setSelected(false, null);
-            }
-        }
         selectedCell = null;
         updateHints();
     }
 
     private void select(CellView cell) {
-        clearSelection();
-        PieceView view = pieceViewAt(cell);
-        if (view != null) {
-            selectedCell = cell;
-            view.setSelected(true, Color.RED);
-        }
+        selectedCell = containsPiece(cell) ? cell : null;
         updateHints();
     }
 
     @FXML private void updateHints() {
         for (CellView[] row : cells) {
             for (CellView cell : row) {
-                cell.getStyleClass().removeAll("legal", "capture");
-                if (selectedCell == null || cell == selectedCell) continue;
+                cell.getStyleClass().removeAll("selected", "legal", "capture");
+                if (selectedCell == null) continue;
+                if (cell == selectedCell) {
+                    cell.getStyleClass().add("selected");
+                    continue;
+                }
                 var move = new Displacement(selectedCell.getPosition(), cell.getPosition());
                 if (Check.checkMove(board, move) == CheckSignal.ACCEPTED) {
                     cell.getStyleClass().add(containsPiece(cell) ? "capture" : "legal");
@@ -326,12 +310,6 @@ public final class BoardController {
 
         GraphicsContext graphics = boardCanvas.getGraphicsContext2D();
         graphics.clearRect(0, 0, width, height);
-        graphics.setFill(new LinearGradient(
-                0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#fbf6ea")),
-                new Stop(0.55, Color.web("#f1e4c8")),
-                new Stop(1, Color.web("#e3cdab"))));
-        graphics.fillRect(0, 0, width, height);
 
         double cellWidth = width / COLUMN_COUNT;
         double cellHeight = height / ROW_COUNT;
@@ -340,7 +318,7 @@ public final class BoardController {
         double top = point(0, cellHeight);
         double bottom = point(ROW_COUNT - 1, cellHeight);
 
-        graphics.setStroke(Color.web("#67513f"));
+        graphics.setStroke(BOARD_INK);
         graphics.setLineWidth(clamp(
                 Math.min(cellWidth, cellHeight) * 0.022, 1.0, 2.2));
         graphics.setLineCap(javafx.scene.shape.StrokeLineCap.SQUARE);
@@ -404,7 +382,7 @@ public final class BoardController {
             double width,
             double cellHeight) {
         double fontSize = cellHeight * 0.31;
-        graphics.setFill(Color.web("#8d2f28"));
+        graphics.setFill(BOARD_INK);
         graphics.setFont(Font.font(
                 "Songti SC", FontWeight.BOLD, fontSize));
         graphics.setTextAlign(TextAlignment.CENTER);

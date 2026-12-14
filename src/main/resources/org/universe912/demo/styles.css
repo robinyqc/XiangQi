@@ -1,115 +1,169 @@
 .root {
-    -fx-font-family: "Avenir Next", "PingFang SC", sans-serif;
+    -page: #f4f0ea;
+    -surface: #fffdfa;
+    -line: #d4cabc;
+    -ink: #302c28;
+    -muted: #71685f;
+    -accent: #b13d30;
+    -accent-hover: #952f25;
+    -accent-pressed: #74231b;
+    -accent-soft: #f5dfd9;
+    -board: #f0e0bf;
+    -move: #31774c;
+    -shade: rgba(48, 44, 40, 0.24);
+
+    -fx-font-family: "Microsoft YaHei";
+    -fx-font-size: 14px;
+    -fx-background-color: -page;
+    -fx-accent: -accent;
+    -fx-focus-color: -accent;
+    -fx-faint-focus-color: transparent;
+}
+
+.text {
+    -fx-font-smoothing-type: gray;
+}
+
+.label, .button, .text-field, .table-cell {
+    -fx-text-fill: -ink;
+}
+
+.content-card, .login-card, .gamebar-card, .sheet, .side-panel {
+    -fx-background-color: -surface;
+    -fx-border-color: -line;
+}
+
+.gamebar-header, .game-header {
+    -fx-background-color: -surface;
+    -fx-border-color: transparent transparent -line;
+}
+
+.button, .text-field {
+    -fx-background-color: -surface;
+    -fx-background-insets: 0;
+    -fx-background-radius: 2;
+    -fx-border-color: -line;
+    -fx-border-radius: 2;
+}
+
+.text-field {
+    -fx-padding: 4 11;
+    -fx-prompt-text-fill: -muted;
+    -fx-highlight-fill: -accent;
+    -fx-highlight-text-fill: -surface;
+}
+
+.button {
+    -fx-cursor: hand;
+    -fx-padding: 6 13;
+    -fx-graphic-text-gap: 8;
+}
+
+.button:hover {
+    -fx-background-color: -page;
+}
+
+.button:pressed {
+    -fx-background-color: -line;
+}
+
+.button:focus-visible, .text-field:focused {
+    -fx-border-color: -accent;
+}
+
+.button:disabled {
+    -fx-opacity: 0.56;
+}
+
+.button.accent, .primary-button {
+    -fx-text-fill: -surface;
+    -fx-background-color: -accent;
+    -fx-border-color: transparent;
+}
+
+.button.accent:hover, .primary-button:hover {
+    -fx-background-color: -accent-hover;
+}
+
+.button.accent:pressed, .primary-button:pressed {
+    -fx-background-color: -accent-pressed;
+}
+
+.button.accent:focus-visible, .primary-button:focus-visible {
+    -fx-border-color: -ink;
+}
+
+.table-view {
+    -fx-background-color: -surface;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: -line;
+    -fx-padding: 0;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -page;
+}
+
+.table-view .column-header, .table-view .filler,
+.table-view .table-row-cell, .table-view .table-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.table-view .column-header {
+    -fx-border-color: transparent transparent -line;
+}
+
+.table-view .table-cell {
+    -fx-alignment: center;
+}
+
+.table-view .scroll-bar, .table-view .corner {
+    -fx-background-color: -page;
+}
+
+.table-view .scroll-bar .thumb {
+    -fx-background-color: -line;
+    -fx-background-insets: 2;
+    -fx-background-radius: 2;
+}
+
+.table-view .scroll-bar .thumb:hover {
+    -fx-background-color: -muted;
 }
 
 .app-shell {
-    -fx-background-color:
-        radial-gradient(center 50% 42%, radius 72%, #f7ead0 0%, #d6b477 58%, #a9773d 100%);
     -fx-padding: 48;
 }
 
-.content-card {
-    -fx-background-color: rgba(255, 252, 244, 0.94);
-    -fx-background-radius: 24;
-    -fx-border-color: rgba(105, 66, 29, 0.18);
-    -fx-border-radius: 24;
-    -fx-border-width: 1;
-    -fx-effect: dropshadow(gaussian, rgba(73, 43, 17, 0.28), 32, 0.22, 0, 12);
-}
-
 .title {
-    -fx-font-family: "Songti SC", "STSong", serif;
+    -fx-font-family: "Songti SC";
     -fx-font-size: 54px;
     -fx-font-weight: bold;
-    -fx-text-fill: #5a2d1f;
 }
 
 .river-mark {
-    -fx-font-family: "Kaiti SC", "STKaiti", serif;
+    -fx-font-family: "Kaiti SC";
     -fx-font-size: 24px;
-    -fx-text-fill: #a33b2f;
+    -fx-text-fill: -accent;
     -fx-padding: 4 20 8 20;
-    -fx-border-color: #a33b2f transparent #a33b2f transparent;
+    -fx-border-color: -accent transparent;
 }
 
 .subtitle {
     -fx-font-size: 19px;
     -fx-font-weight: bold;
-    -fx-text-fill: #3f342b;
 }
 
 .status {
     -fx-font-size: 14px;
-    -fx-text-fill: #74675b;
+    -fx-text-fill: -muted;
     -fx-text-alignment: center;
 }
 
 .primary-button {
-    -fx-background-color: #9d3028;
-    -fx-background-radius: 8;
     -fx-padding: 11 28;
     -fx-font-size: 15px;
     -fx-font-weight: bold;
-    -fx-text-fill: #fffaf0;
-    -fx-cursor: hand;
-}
-
-.primary-button:hover {
-    -fx-background-color: #b94338;
-}
-
-.primary-button:pressed {
-    -fx-background-color: #7f251f;
-}
-
-/* --- Tab 栏基础样式 --- */
-.tab-item-unselected .tab-label {
-    -fx-text-fill: #666666; /* 未选中灰色 */
-    -fx-font-size: 16px;
-    -fx-cursor: hand; /* 鼠标放上去变小手 */
-}
-
-.tab-item-selected .tab-label {
-    -fx-text-fill: #B55951; /* 选中红色（图片里的颜色） */
-    -fx-font-size: 16px;
-    -fx-cursor: hand;
-}
-
-/* --- 底线 Region 的样式 --- */
-/* 默认情况下，底线是透明的（隐藏） */
-.tab-line {
-    -fx-background-color: transparent;
-}
-
-/* 当父容器 VBox 拥有 tab-item-selected 类时，底下的 Region 变红 */
-.tab-item-selected .tab-line {
-    -fx-background-color: #B55951;
-}
-
-.piece-frame {
-    -fx-stroke-width: 1.5;
-}
-
-.piece-frame-red {
-    -fx-fill: #a7362f;
-    -fx-stroke: #7e241f;
-}
-
-.piece-frame-black {
-    -fx-fill: #36312d;
-    -fx-stroke: #171513;
-}
-
-.piece-face {
-    -fx-fill: #fff3d5;
-    -fx-stroke: rgba(103, 81, 63, 0.35);
-    -fx-stroke-width: 0.8;
-}
-
-.piece-glyph-red {
-    -fx-fill: #a7362f;
-}
-
-.piece-glyph-black {
-    -fx-fill: #2f2a26;
 }
