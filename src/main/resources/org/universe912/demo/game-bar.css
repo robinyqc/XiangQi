@@ -1,0 +1,30 @@
+.gamebar-page {
+    -fx-background-color: #f8f5f1;
+    -fx-padding: 20 30;
+    -focus-accent: #ba493d;
+    -focus-ink: #2c2927;
+}
+
+.gamebar-card {
+    -fx-max-width: 500;
+    -fx-padding: 9 20 25;
+    -fx-background-color: #fcfaf8;
+    -fx-background-radius: 6;
+    -fx-border-color: #ddd6cf;
+    -fx-border-radius: 6;
+}
+
+.gamebar-card .text {
+    -fx-font-smoothing-type: gray;
+}
+
+.gamebar-heading {
+    -fx-pref-height: 108;
+    -fx-spacing: 10;
+}
+
+.gamebar-title {
+    -fx-font-size: 33px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #302f2e;
+}

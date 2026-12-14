@@ -13,7 +13,29 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<StackPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.universe912.demo.GameBarController">
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="org.universe912.demo.GameBarController"
+           styleClass="gamebar-page" stylesheets="@game-bar.css">
+   <!-- TODO: Sidebar -->
+   <VBox styleClass="gamebar-sidebar" maxHeight="Infinity">
+   <VBox styleClass="gamebar-card" maxHeight="-Infinity">
+      <VBox styleClass="gamebar-heading" alignment="CENTER">
+         <Label styleClass="gamebar-title" text="开始一局象棋" />
+      </VBox>
+      <HBox styleClass="gamebar-tabs">
+         <!-- TODO: 继续上次对局 -->
+         <!-- <Button fx:id="btnLastGame" mnemonicParsing="false" onAction="#continueLastGame" text="继续上次对局" /> -->
+         <Button fx:id="btnNewGame" mnemonicParsing="false" onAction="#createNewGame" text="新对局" />
+         <Button fx:id="btnLoad" mnemonicParsing="false" onAction="#loadGame" text="加载对局" />
+      </HBox>
+
+      <HBox styleClass="gamebar-action-icons" maxHeight="-Infinity">
+         <!-- TODO: Small Icon button -->
+      </HBox>
+   </VBox>
+</StackPane>
+
+<!-- <StackPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.universe912.demo.GameBarController">
    <children>
       <VBox alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="165.0" prefWidth="281.0" spacing="20.0">
          <opaqueInsets>
@@ -141,4 +163,4 @@
          </children>
       </Pane>
    </children>
-</StackPane>
+</StackPane> -->
