@@ -8,9 +8,11 @@ import org.universe912.demo.board.Side;
 import org.universe912.demo.match.Game;
 import org.universe912.demo.match.gameevent.GameStartedEvent;
 
+import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
@@ -21,6 +23,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 
 public class GameController {
     private record Round(int number, String red, String black) {}
@@ -137,5 +140,16 @@ public class GameController {
                 // TODO: 处理认输
             }
         });
+    }
+
+    private Scene gameBarScene;
+    public void setGameBarScene(Scene gameBarScene) {
+        this.gameBarScene = gameBarScene;
+    }
+
+    @FXML
+    private void returnGameBar() {
+        Stage stage = (Stage) username.getScene().getWindow();
+        stage.setScene(gameBarScene);
     }
 }

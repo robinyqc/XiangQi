@@ -122,6 +122,7 @@ public class GameBarController {
     }
 
     @FXML private void gameStart() {
+        newGamePane.setVisible(false);
         onResult.accept(GameBarResult.NEW_GAME);
     }
 
@@ -177,6 +178,7 @@ public class GameBarController {
     public SaveInfo selectedSave() { return selectedSave; }
     public void loadSaveAndStart(SaveInfo saveInfo) {
         selectedSave = saveInfo;
+        loadPane.setVisible(false);
         onResult.accept(GameBarResult.GAME);
     }
 

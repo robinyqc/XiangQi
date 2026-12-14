@@ -53,6 +53,7 @@ final class AppFlow {
         this.gameBarController = gbc;
         this.gameController = gc;
         this.sf = sf;
+        gameController.setGameBarScene(gameBarScene);
     }
 
     void bind() {
