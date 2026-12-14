@@ -1,41 +1,46 @@
 package org.universe912.demo.ui;
 
-import org.universe912.demo.board.*;
+import java.util.List;
 
-import javafx.scene.effect.DropShadow;
-import javafx.scene.layout.Region;
+import org.universe912.demo.board.Piece;
+import org.universe912.demo.board.Side;
+
+import javafx.beans.binding.Bindings;
 import javafx.scene.layout.StackPane;
-import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
+import javafx.scene.text.TextBoundsType;
 
 public class PieceView extends StackPane {
-    private final Circle frame = new Circle();
+    private final Circle ring = new Circle();
     private final Circle face = new Circle();
     private final Text glyph = new Text();
 
-    public PieceView(CellView cell, Piece piece) {
-        prefWidthProperty().bind(
-            cell.widthProperty().multiply(0.78));
-        prefHeightProperty().bind(
-                cell.heightProperty().multiply(0.78));
-        getChildren().addAll(frame, face, glyph);
+    public PieceView(Piece piece) {
+        getChildren().addAll(ring, face, glyph);
         setMouseTransparent(true);
-        setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
-        setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        setMinSize(0, 0);
+        setSnapToPixel(false);
 
         boolean isRed = piece.pieceSide() == Side.RED;
         String sideClass = isRed ? "red" : "black";
-        frame.getStyleClass().addAll("piece-frame", "piece-frame-" + sideClass);
-        face.getStyleClass().add("piece-face");
+        ring.getStyleClass().add("piece-ring");
+        face.getStyleClass().addAll("piece-face", "piece-face-" + sideClass);
         glyph.getStyleClass().addAll("piece-glyph", "piece-glyph-" + sideClass);
 
+        glyph.setBoundsType(TextBoundsType.VISUAL);
         glyph.setText(nameOf(piece));
 
-        widthProperty().addListener(e -> updateGeometry());
-        heightProperty().addListener(e -> updateGeometry());
+        var size = Bindings.min(widthProperty(), heightProperty());
+        ring.radiusProperty().bind(size.multiply(0.445));
+        ring.strokeWidthProperty().bind(size.multiply(0.043));
+        face.radiusProperty().bind(size.multiply(0.38));
+        face.strokeWidthProperty().bind(size.multiply(0.024));
+        glyph.strokeWidthProperty().bind(size.multiply(0.018));
+        glyph.fontProperty().bind(Bindings.createObjectBinding(
+                () -> scriptFont(size.doubleValue() * 0.51), size));
     }
 
     static String nameOf(Piece piece) {
@@ -49,25 +54,13 @@ public class PieceView extends StackPane {
             case ELEPHANT -> red ? "相" : "象";
             case GENERAL -> red ? "帅" : "将";
         };
-    }   
-
-    private void updateGeometry() {
-        double size = Math.min(getWidth(), getHeight());
-        frame.setRadius(size * 0.49);
-        face.setRadius(size * 0.475);
-
-        glyph.setFont(Font.font("Songti SC", FontWeight.BOLD, size * 0.39));
     }
 
-    public void setSelected(boolean selected, Color color) {
-        if (selected) {
-            DropShadow glow = new DropShadow();
-            glow.setColor(color.deriveColor(1, 1, 1, 0.5));
-            glow.setRadius(5);
-            glow.setSpread(0.75);
-            frame.setEffect(glow);
-        } else {
-            frame.setEffect(null);
-        }
+    private static final String SCRIPT_FONT = List.of(
+            "KaiTi", "楷体", "Kaiti SC", "STKaiti", "AR PL UKai CN", "SimSun")
+            .stream().filter(Font.getFamilies()::contains).findFirst().orElse("Serif");
+
+    static Font scriptFont(double size) {
+        return Font.font(SCRIPT_FONT, FontWeight.BOLD, size);
     }
 }

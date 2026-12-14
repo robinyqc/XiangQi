@@ -1,114 +1,110 @@
 package org.universe912.demo.ui;
 
-import java.net.URL;
-import java.util.Objects;
+import java.util.List;
 
-import org.universe912.demo.board.Side;
-import org.universe912.demo.XiangQiApplication;
 import org.universe912.demo.board.Board;
 import org.universe912.demo.board.Displacement;
+import org.universe912.demo.board.Side;
+import org.universe912.demo.match.Game;
+import org.universe912.demo.match.gameevent.GameStartedEvent;
 
-import javafx.beans.property.BooleanProperty;
-import javafx.event.ActionEvent;
+import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Text;
-import org.universe912.demo.match.Game;
-import org.universe912.demo.match.gameevent.GameStartedEvent;
-import org.universe912.demo.match.gameevent.proto.GameEventStream;
 
 public class GameController {
+    private record Round(int number, String red, String black) {}
+
+    @FXML private StackPane playArea;
+    @FXML private HBox gameArea;
+    @FXML private VBox sidePanel;
+    @FXML private BoardController boardController;
+    @FXML private Label username;
+    @FXML private Label roundNumber;
+    @FXML private Label currentSideView;
+    @FXML private TableView<Round> notationView;
+    @FXML private TableColumn<Round, String> roundColumn;
+    @FXML private TableColumn<Round, String> redColumn;
+    @FXML private TableColumn<Round, String> blackColumn;
+    @FXML private Button btnUndo;
+
+    private int moveCount;
 
     @FXML
-    private StackPane boardContainer;
+    private void initialize() {
+        gameArea.maxWidthProperty().bind(playArea.heightProperty().multiply(1.7));
+        gameArea.maxHeightProperty().bind(playArea.widthProperty().multiply(0.64));
+        sidePanel.prefWidthProperty().bind(gameArea.widthProperty().multiply(0.336));
 
-    private BoardController boardController;
-
-    @FXML
-    private Button btnApplyTie;
-
-    @FXML
-    private Button btnReturnGameBar;
-
-    @FXML
-    private Button btnUndo;
-    @FXML
-    private Button btnRedo;
-
-    @FXML
-    private Button btnExport;
-    @FXML
-    private Button btnSurrender;
-
-    @FXML
-    private Text currentSideView;
-
-    @FXML
-    private VBox notationView;
-    @FXML
-    private ScrollPane notationScroll;
-
-    @FXML
-    private Text username;
-
-    @FXML
-    private void initialize() throws Exception {
-        URL boardUrl = Objects.requireNonNull(
-                XiangQiApplication.class.getResource("board.fxml"),
-                "Missing board.fxml");
-        FXMLLoader boardLoader = new FXMLLoader(boardUrl);
-        Parent boardRoot = boardLoader.load();
-        boardController = boardLoader.getController();
-        boardContainer.getChildren().setAll(boardRoot);
-        boardController.bindToContainer(boardContainer);
+        roundColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(String.valueOf(cell.getValue().number())));
+        redColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().red()));
+        blackColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().black()));
+        notationView.setSelectionModel(null);
+        notationView.heightProperty().addListener(observable -> scrollToLastRound());
         boardController.setOnMove(this::onMove);
     }
 
-    private Game game;
-    private GameEventStream ges;
+    public void setUsername(String name) {
+        username.setText(name);
+    }
+
     public void setGame(Game game) {
-        this.game = game;
         boardController.setGame(game);
-        ges = boardController.getGameEventStream();
-        username.setText(game.getUsername());
-        updateCurrentSide();
-        notationView.getChildren().clear();
+        showMoves(boardController.getGameEventStream().moves());
+    }
 
+    private void showMoves(List<Displacement> moves) {
+        notationView.getItems().clear();
+        moveCount = 0;
         Board board = GameStartedEvent.initialBoard();
+        for (Displacement move : moves) {
+            appendMove(MoveNotation.format(board, move));
+            board.move(move);
+        }
+        boardController.showLastMove(moves.isEmpty() ? null : moves.getLast());
+        updateTurn();
+    }
 
-        for (Displacement displacement: ges.moves()) {
-            broadcast(MoveNotation.format(board, displacement));
-            board.move(displacement);
+    private void updateTurn() {
+        boolean red = boardController.getBoard().currentSide == Side.RED;
+        roundNumber.setText("第 " + (moveCount / 2 + 1) + " 回合");
+        currentSideView.setText(red ? "红方行棋" : "黑方行棋");
+        currentSideView.pseudoClassStateChanged(PseudoClass.getPseudoClass("red"), red);
+        btnUndo.setDisable(moveCount == 0);
+        scrollToLastRound();
+    }
+
+    private void scrollToLastRound() {
+        if (!notationView.getItems().isEmpty()) {
+            notationView.layout();
+            notationView.scrollTo(notationView.getItems().size() - 1);
         }
     }
 
-    private void updateCurrentSide() {
-        Side side = ges.replay().currentSide;
-        currentSideView.setText(side == Side.RED ? "红方" : "黑方");
-    }
-
     public void onMove(String notation) {
-        updateCurrentSide();
-        broadcast(notation);
+        appendMove(notation);
+        updateTurn();
     }
 
-    private void broadcast(String text) {
-        Label msg = new Label(text);
-        msg.setWrapText(true);
-        msg.setMaxWidth(notationScroll.getWidth() * 0.95);
-        notationView.getChildren().add(msg);
-
-        notationScroll.layout();
-        notationScroll.setVvalue(1.0);
+    private void appendMove(String notation) {
+        var rounds = notationView.getItems();
+        if (moveCount % 2 == 0) {
+            rounds.add(new Round(rounds.size() + 1, notation, ""));
+        } else {
+            Round round = rounds.getLast();
+            rounds.set(rounds.size() - 1, new Round(round.number(), round.red(), notation));
+        }
+        moveCount++;
     }
 
     @FXML
@@ -125,7 +121,10 @@ public class GameController {
 
     @FXML
     void undo() {
+        if (moveCount == 0) return;
         boardController.undo();
+        // 回退只移动游标，棋谱只显示游标之前的着法。
+        showMoves(boardController.getGameEventStream().moves().subList(0, moveCount - 1));
     }
 
     @FXML
@@ -139,9 +138,4 @@ public class GameController {
             }
         });
     }
-    @FXML
-    void export() {
-
-    }
-
 }
