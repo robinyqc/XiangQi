@@ -40,7 +40,7 @@ public class LoginController {
         confirmHBox.setManaged(false);
         isLogin = true;
         btnLogin.setText("游客登录");
-        usernameField.textProperty().addListener((oldval, newval, obs) -> {
+        usernameField.textProperty().addListener((obs, oldval, newval) -> {
             if (newval.isEmpty()) {
                 btnLogin.setText("游客登录");
             }
