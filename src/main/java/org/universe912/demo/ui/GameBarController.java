@@ -139,6 +139,13 @@ public class GameBarController {
         loadSaveAndStart(SaveInfo.fromGame(game));
     }
 
+    private boolean guest = false;
+
+    public void enterGuestMode() {
+        guest = true;
+        btnLoad.setDisable(true);
+    }
+
     public void initialize() {
         btnOpenSave.disableProperty().bind(saveTable.getSelectionModel().selectedItemProperty().isNull());
         saveNameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
@@ -269,8 +276,8 @@ public class GameBarController {
     private void updateLatest() {
         setSaveCountWhenLoading(saveData.size());
         latestSave = saveData.stream().min(RECENT).orElse(null);
-        btnLastGame.setDisable(latestSave == null);
-        lastGameInfo.setText(latestSave == null ? "暂无可继续的对局"
+        btnLastGame.setDisable(latestSave == null || guest);
+        lastGameInfo.setText((latestSave == null || guest) ? "暂无可继续的对局"
                 : latestSave.getProgressString() + "   " + latestSave.getName());
     }
 

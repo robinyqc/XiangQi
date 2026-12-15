@@ -68,8 +68,7 @@ final class AppFlow {
     private void onLogin(User user) {
         this.currentUser = user;
         if (user.getUsername().isEmpty()) {
-            gameController.setUsername("游客");
-        }
+            gameController.setUsername("游客");        }
         else {
             gameController.setUsername(user.getUsername());
         }
@@ -89,6 +88,7 @@ final class AppFlow {
             gameBarController.setOnResult(this::onGameBar);
             if (currentUser.getUsername().isEmpty()) {
                 gameBarController.setUsernameWhenLoading("游客");
+                gameBarController.enterGuestMode();
             }
             else {
                 gameBarController.setUsernameWhenLoading(currentUser.getUsername());
