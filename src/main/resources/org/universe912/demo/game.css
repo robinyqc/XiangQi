@@ -77,6 +77,10 @@
 #notationView .table-cell:last-visible, #notationView .column-header:last-visible {
     -fx-border-color: transparent transparent -line transparent;
 }
+#notationView .table-cell:current-move {
+    -fx-background-color: #cbdde8;
+    -fx-font-weight: bold;
+}
 .actions {
     -fx-spacing: 8;
     -fx-padding: 4 2 2;

@@ -58,6 +58,12 @@ public class GameEventStream {
                          .toList();
     }
 
+    public int appliedMoveCount() {
+        return (int) gameEvents.subList(0, cursor).stream()
+                               .filter(ChessMovedEvent.class::isInstance)
+                               .count();
+    }
+
     public long getSeq() {
         return cursor == 0 ? 0 : gameEvents.get(cursor - 1).getSeq();
     }

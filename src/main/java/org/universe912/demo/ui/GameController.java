@@ -12,8 +12,10 @@ import org.universe912.demo.match.gameevent.GameEndedEvent;
 import org.universe912.demo.match.gameevent.GameStartedEvent;
 
 import javafx.animation.PauseTransition;
-import javafx.application.Platform;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -21,6 +23,7 @@ import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.input.Clipboard;
@@ -33,6 +36,20 @@ import javafx.util.Duration;
 
 public class GameController {
     private record Round(int number, String red, String black) {}
+
+    private static final PseudoClass CURRENT_MOVE = PseudoClass.getPseudoClass("current-move");
+    private final IntegerProperty highlightedMove = new SimpleIntegerProperty();
+
+    private final class NotationCell extends TableCell<Round, String> {
+        private final BooleanBinding current;
+
+        NotationCell(int moveInRound) {
+            textProperty().bind(itemProperty());
+            current = indexProperty().multiply(2).add(moveInRound).isEqualTo(highlightedMove)
+                    .and(emptyProperty().not());
+            current.subscribe(active -> pseudoClassStateChanged(CURRENT_MOVE, active));
+        }
+    }
 
     @FXML private StackPane playArea;
     @FXML private HBox gameArea;
@@ -60,16 +77,29 @@ public class GameController {
 
     private boolean rewound = false;
 
+    private Displacement getHighlightedMove() {
+        int move = highlightedMove.get();
+        if (move == 0) return null;
+
+        return boardController.getGameEventStream().moves().get(move - 1);
+    }
 
     @FXML
     private void switchRewind() {
         rewound = !rewound;
         boardController.rewind(rewound);
 
+        btnRewind.setText(rewound ? "退出回看" : "进入回看");
         btnStepBackward.setVisible(rewound);
         btnStepForward.setVisible(rewound);
         btnSurrender.setVisible(!rewound);
         btnUndo.setVisible(!rewound);
+        if (rewound) {
+            updateRewind();
+        } else {
+            highlightedMove.set(0);
+            updateTurn();
+        }
     }
 
     @FXML
@@ -82,8 +112,10 @@ public class GameController {
         roundColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(String.valueOf(cell.getValue().number())));
         redColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().red()));
         blackColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().black()));
+        redColumn.setCellFactory(column -> new NotationCell(1));
+        blackColumn.setCellFactory(column -> new NotationCell(2));
         notationView.setSelectionModel(null);
-        notationView.heightProperty().addListener(observable -> scrollToLastRound());
+        notationView.heightProperty().addListener(observable -> scrollToCurrentRound());
         boardController.bindToContainer(board);
         boardController.setOnMove(this::onMove);
     }
@@ -93,6 +125,7 @@ public class GameController {
     }
 
     public void setGame(Game game) {
+        if (rewound) switchRewind();
         boardController.setGame(game);
         showMoves(boardController.getGameEventStream().moves());
     }
@@ -111,36 +144,52 @@ public class GameController {
     private void updateTurn() {
         resetCopyFeedback();
         
+        var stream = boardController.getGameEventStream();
+        int move = stream.appliedMoveCount();
         boolean finished = boardController.getGame().isFinished();
-
-        Side winner = boardController.getGameEventStream().winner();
-
+        Side winner = stream.winner();
         boolean red = (finished ? winner : boardController.getBoard().currentSide) == Side.RED;
-        
-        turnCard.pseudoClassStateChanged(PseudoClass.getPseudoClass("red"), red);
-        
-        roundNumber.setText("第 " + (moveCount / 2 + 1) + " 回合");
-        
-        if (finished) {
-            currentSideView.setText(winner == null ? "已结束" : red ? "红方胜" : "黑方胜");
-        } else {
-            currentSideView.setText(red ? "红方行棋" : "黑方行棋");
-        }
+        String status = finished ? (winner == null ? "已结束" : red ? "红方胜" : "黑方胜")
+                                 : (red ? "红方行棋" : "黑方行棋");
+        setTurnCard(red, move / 2 + 1, status);
         
         board.setDisable(finished);
-        btnUndo.setDisable(!finished && moveCount == 0);
+        btnUndo.setDisable(!finished && move == 0);
         btnSurrender.setDisable(finished);
-        scrollToLastRound();
+        scrollToCurrentRound();
     }
 
-    private void scrollToLastRound() {
+    private void updateRewind() {
+        int move = boardController.getGameEventStream().appliedMoveCount();
+        boolean red = move % 2 == 1;
+        setTurnCard(red, (move + 1) / 2, move == 0 ? "初始局面" : red ? "红方落子" : "黑方落子");
+        highlightedMove.set(move);
+        btnStepBackward.setDisable(move == 0);
+        btnStepForward.setDisable(move >= moveCount);
+        scrollToCurrentRound();
+    }
+
+    private void setTurnCard(boolean red, int round, String status) {
+        turnCard.pseudoClassStateChanged(PseudoClass.getPseudoClass("red"), red);
+        roundNumber.setText(round == 0 ? "" : "第 " + round + " 回合");
+        currentSideView.setText(status);
+    }
+
+    private void scrollToCurrentRound() {
         if (!notationView.getItems().isEmpty()) {
+            int move = rewound ? highlightedMove.get() : moveCount;
             notationView.layout();
-            notationView.scrollTo(notationView.getItems().size() - 1);
+            notationView.scrollTo(Math.max(0, move - 1) / 2);
         }
     }
 
     public void onMove(String notation) {
+        var stream = boardController.getGameEventStream();
+        // 从回看位置续走时，原来的后续着法已被替换。
+        if (stream.appliedMoveCount() != moveCount + 1) {
+            showMoves(stream.moves());
+            return;
+        }
         appendMove(notation);
         updateTurn();
     }
@@ -148,11 +197,13 @@ public class GameController {
     @FXML
     void stepForward() {
         boardController.stepForward();
+        updateRewind();
     }
 
     @FXML
     void stepBackward() {
         boardController.stepBackward();
+        updateRewind();
     }
 
     private void appendMove(String notation) {
