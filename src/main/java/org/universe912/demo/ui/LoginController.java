@@ -108,9 +108,17 @@ public class LoginController {
 
         User user;
         try {
-            user = isLogin
-                    ? User.login(XiangQiApplication.sf, username, password)
-                    : User.register(XiangQiApplication.sf, username, password);
+            if (username.isEmpty()) {
+                try {
+                    user = User.register(XiangQiApplication.sf, "", "");
+                } catch (UserDuplicateException e) {
+                    user = User.login(XiangQiApplication.sf, "", "");
+                }
+            } else {
+                user = isLogin
+                        ? User.login(XiangQiApplication.sf, username, password)
+                        : User.register(XiangQiApplication.sf, username, password);
+            }
         } catch (UserDuplicateException e) {
             showError("该账号已存在");
             return;

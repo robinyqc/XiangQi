@@ -259,11 +259,11 @@ public final class BoardController {
     }
 
     public void undo() {
-        clearSelection();
         if (gameEventStream.popUntilBlockingEvent(board).length > 0) {
             game.setFinished(false);
             render();
         }
+        clearSelection();
     }
 
     private void createCells() {
