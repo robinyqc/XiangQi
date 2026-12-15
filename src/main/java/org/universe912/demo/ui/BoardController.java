@@ -144,11 +144,9 @@ public final class BoardController {
     public void rewind(boolean rewound) {
         this.rewound = rewound;
 
-        if (rewound) {
-            board = gameEventStream.replay();
-            render();
-            clearSelection();
-        }
+        board = gameEventStream.replay();
+        render();
+        clearSelection();
 
         boardSurface.pseudoClassStateChanged(
             PseudoClass.getPseudoClass("rewind"), 
