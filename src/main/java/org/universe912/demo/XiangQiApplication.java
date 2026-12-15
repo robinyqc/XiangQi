@@ -67,7 +67,12 @@ final class AppFlow {
 
     private void onLogin(User user) {
         this.currentUser = user;
-        gameController.setUsername(user.getUsername());
+        if (user.getUsername().isEmpty()) {
+            gameController.setUsername("游客");
+        }
+        else {
+            gameController.setUsername(user.getUsername());
+        }
         showGameBar();
     }
 
@@ -82,7 +87,12 @@ final class AppFlow {
 
             gameBarController = loader.getController();
             gameBarController.setOnResult(this::onGameBar);
-            gameBarController.setUsernameWhenLoading(currentUser.getUsername());
+            if (currentUser.getUsername().isEmpty()) {
+                gameBarController.setUsernameWhenLoading("游客");
+            }
+            else {
+                gameBarController.setUsernameWhenLoading(currentUser.getUsername());
+            }
             gameBarController.updateSaves(SaveInfo.listForUser(currentUser.getId()));
 
             stage.setScene(scene);

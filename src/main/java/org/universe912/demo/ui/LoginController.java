@@ -52,7 +52,7 @@ public class LoginController {
         confirmHBox.setVisible(false);
         confirmHBox.setManaged(false);
         isLogin = true;
-        if (usernameField.getText().isEmpty()) {
+        if (getUsername().isEmpty()) {
             btnLogin.setText("游客登录");
         }
         else {
@@ -99,6 +99,10 @@ public class LoginController {
         String password = getPassword();
         if (!isLogin && !password.equals(getConfirmation())) {
             showError("两次输入的密码不一致");
+            return;
+        }
+        if (!isLogin && username.isEmpty()) {
+            showError("不能注册名字为空的账户");
             return;
         }
 

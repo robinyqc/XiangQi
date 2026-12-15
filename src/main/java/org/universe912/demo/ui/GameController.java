@@ -174,7 +174,6 @@ public class GameController {
                 winnerInfo.setTitle("游戏结束！");
                 winnerInfo.setContentText("胜方是：" + (winner == Side.RED ? "红方！" : "黑方！"));
                 winnerInfo.showAndWait();
-                returnGameBar();
             }
         });
     }
