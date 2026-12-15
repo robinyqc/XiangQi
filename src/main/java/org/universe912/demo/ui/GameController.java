@@ -51,6 +51,9 @@ public class GameController {
     @FXML private Button btnSurrender;
     @FXML private Button btnExport;
 
+    @FXML private Button btnRewind;
+    @FXML private Button btnRecover;
+
     private final PauseTransition copyFeedback = new PauseTransition(Duration.seconds(2));
     private int moveCount;
 
@@ -211,5 +214,13 @@ public class GameController {
     @FXML
     private void returnGameBar() {
         onReturnHome.run();
+    }
+
+    @FXML private void rewind() {
+        // TODO: 回看一步
+    }
+
+    @FXML private void recover() {
+        // TODO: 恢复一步
     }
 }

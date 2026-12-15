@@ -43,16 +43,14 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="org.universe912.demo.ui.GameController"
-            prefWidth="960" prefHeight="720" styleClass="game-page" stylesheets="@game.css">
+<BorderPane prefHeight="720" prefWidth="960" styleClass="game-page" stylesheets="@game.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.universe912.demo.ui.GameController">
     <top>
-        <HBox styleClass="game-header" alignment="CENTER_LEFT">
-            <Button fx:id="btnReturnGameBar" text="首页" onAction="#returnGameBar">
+        <HBox alignment="CENTER_LEFT" styleClass="game-header">
+            <Button fx:id="btnReturnGameBar" onAction="#returnGameBar" text="首页">
                 <graphic><SVGPath content="M 7 1 L 3 5 L 7 9" /></graphic>
             </Button>
             <Region HBox.hgrow="ALWAYS" />
-            <Button fx:id="btnExport" text="复制存档码" onAction="#export" />
+            <Button fx:id="btnExport" onAction="#export" text="复制存档码" />
             <Label fx:id="username" maxWidth="220" styleClass="account" />
         </HBox>
     </top>
@@ -70,24 +68,32 @@
                     <VBox styleClass="side-panel" VBox.vgrow="ALWAYS">
                         <VBox styleClass="score" VBox.vgrow="ALWAYS">
                             <Label styleClass="score-title" text="棋谱" />
-                            <TableView fx:id="notationView" minHeight="0" VBox.vgrow="ALWAYS" focusTraversable="false">
+                            <TableView fx:id="notationView" focusTraversable="false" minHeight="0" VBox.vgrow="ALWAYS">
                                 <placeholder><Region /></placeholder>
                                 <columnResizePolicy>
                                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS" />
                                 </columnResizePolicy>
                                 <columns>
-                                    <TableColumn fx:id="roundColumn" text="回合" prefWidth="60" minWidth="40" maxWidth="78" sortable="false" reorderable="false" />
-                                    <TableColumn fx:id="redColumn" text="红方" prefWidth="120" minWidth="64" sortable="false" reorderable="false" />
-                                    <TableColumn fx:id="blackColumn" text="黑方" prefWidth="120" minWidth="64" sortable="false" reorderable="false" />
+                                    <TableColumn fx:id="roundColumn" maxWidth="78" minWidth="40" prefWidth="60" reorderable="false" sortable="false" text="回合" />
+                                    <TableColumn fx:id="redColumn" minWidth="64" prefWidth="120" reorderable="false" sortable="false" text="红方" />
+                                    <TableColumn fx:id="blackColumn" minWidth="64" prefWidth="120" reorderable="false" sortable="false" text="黑方" />
                                 </columns>
                             </TableView>
                         </VBox>
-                        <HBox styleClass="actions" alignment="CENTER">
-                            <Button fx:id="btnUndo" onAction="#undo" text="悔棋" styleClass="accent"
-                                    prefWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
-                            <Button fx:id="btnSurrender" onAction="#surrender" text="认输"
-                                    prefWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                  <VBox prefHeight="28.0" prefWidth="290.0" spacing="5.0">
+                     <children>
+                              <HBox alignment="CENTER" styleClass="actions">
+                                  <Button fx:id="btnUndo" maxWidth="Infinity" onAction="#undo" prefWidth="0" styleClass="accent" text="悔棋" HBox.hgrow="ALWAYS" />
+                                  <Button fx:id="btnSurrender" maxWidth="Infinity" onAction="#surrender" prefWidth="0" text="认输" HBox.hgrow="ALWAYS" />
+                              </HBox>
+                        <HBox alignment="CENTER" styleClass="actions">
+                           <children>
+                              <Button fx:id="btnRewind" disable="true" maxWidth="Infinity" onAction="#rewind" prefWidth="0" styleClass="accent" text="回溯" HBox.hgrow="ALWAYS" />
+                              <Button fx:id="btnRecover" disable="true" maxWidth="Infinity" onAction="#recover" prefWidth="0" text="恢复" HBox.hgrow="ALWAYS" />
+                           </children>
                         </HBox>
+                     </children>
+                  </VBox>
                     </VBox>
                 </VBox>
             </HBox>
