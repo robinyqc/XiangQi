@@ -48,6 +48,7 @@ public class GameController {
     @FXML private TableColumn<Round, String> redColumn;
     @FXML private TableColumn<Round, String> blackColumn;
     @FXML private Button btnUndo;
+    @FXML private Button btnSurrender;
     @FXML private Button btnExport;
 
     private final PauseTransition copyFeedback = new PauseTransition(Duration.seconds(2));
@@ -91,11 +92,26 @@ public class GameController {
 
     private void updateTurn() {
         resetCopyFeedback();
-        boolean red = boardController.getBoard().currentSide == Side.RED;
+        
+        boolean finished = boardController.getGame().isFinished();
+
+        Side winner = boardController.getGameEventStream().winner();
+
+        boolean red = (finished ? winner : boardController.getBoard().currentSide) == Side.RED;
+        
         turnCard.pseudoClassStateChanged(PseudoClass.getPseudoClass("red"), red);
+        
         roundNumber.setText("第 " + (moveCount / 2 + 1) + " 回合");
-        currentSideView.setText(red ? "红方行棋" : "黑方行棋");
-        btnUndo.setDisable(moveCount == 0);
+        
+        if (finished) {
+            currentSideView.setText(winner == null ? "已结束" : red ? "红方胜" : "黑方胜");
+        } else {
+            currentSideView.setText(red ? "红方行棋" : "黑方行棋");
+        }
+        
+        board.setDisable(finished);
+        btnUndo.setDisable(!finished && moveCount == 0);
+        btnSurrender.setDisable(finished);
         scrollToLastRound();
     }
 
@@ -136,13 +152,13 @@ public class GameController {
 
     @FXML
     void undo() {
-        if (moveCount == 0) return;
         boardController.undo();
         showMoves(boardController.getGameEventStream().moves());
     }
 
     @FXML
     void surrender() {
+        if (boardController.getGame().isFinished()) return;
         Alert confirmBox = new Alert(AlertType.CONFIRMATION);
         confirmBox.setTitle("认负");
         confirmBox.setContentText("确认认负？");
@@ -150,12 +166,9 @@ public class GameController {
             if (button == ButtonType.OK) {
                 Side winner = boardController.getBoard().currentSide == Side.RED ? Side.BLACK : Side.RED;
                 long seq = boardController.getGameEventStream().getSeq() + 1;
-                XiangQiApplication.sf.inTransaction(session -> {
-                    Game game = session.find(Game.class, boardController.getGame().getId());
-                    new GameEndedEvent(game, seq, winner).persist(session);
-                    game.setFinished(true);
-                    game.markSaved();
-                });
+                boardController.getGameEventStream().commitTurn(XiangQiApplication.sf,
+                        boardController.getBoard(), new GameEndedEvent(boardController.getGame(), seq, winner));
+                updateTurn();
 
                 Alert winnerInfo = new Alert(AlertType.INFORMATION);
                 winnerInfo.setTitle("游戏结束！");

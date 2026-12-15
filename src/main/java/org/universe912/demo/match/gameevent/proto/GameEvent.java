@@ -52,6 +52,10 @@ public abstract class GameEvent {
     long getGameId() {
         return id.gameId();
     }
+
+    Game getGame() {
+        return game;
+    }
     
     public abstract void run(Board board);
 

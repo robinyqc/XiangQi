@@ -1,15 +1,20 @@
 package org.universe912.demo.match.gameevent.proto;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.universe912.demo.XiangQiApplication;
 import org.universe912.demo.board.Board;
+import org.universe912.demo.board.Check;
 import org.universe912.demo.board.Displacement;
+import org.universe912.demo.board.Side;
 import org.universe912.demo.match.Game;
 import org.universe912.demo.match.gameevent.ChessMovedEvent;
+import org.universe912.demo.match.gameevent.GameEndedEvent;
+import org.universe912.demo.match.gameevent.SideSwitchEvent;
 
 public class GameEventStream {
     private final List<GameEvent> gameEvents = new ArrayList<>();
@@ -57,6 +62,11 @@ public class GameEventStream {
         return cursor == 0 ? 0 : gameEvents.get(cursor - 1).getSeq();
     }
 
+    public Side winner() {
+        return !gameEvents.isEmpty() && gameEvents.getLast() instanceof GameEndedEvent end
+                ? end.content().winSide() : null;
+    }
+
     public boolean canStepForward() {
         return cursor < gameEvents.size();
     }
@@ -94,6 +104,11 @@ public class GameEventStream {
 
     private int previousBoundary() {
         int start = Math.max(0, cursor - 1);
+        // 处理已经结束的对局
+        if (start > 0 && gameEvents.get(start) instanceof GameEndedEvent
+                && gameEvents.get(start - 1) instanceof SideSwitchEvent) {
+            start--;
+        }
         while (start > 0 && !gameEvents.get(start - 1).isBlocking()) {
             start--;
         }
@@ -156,7 +171,16 @@ public class GameEventStream {
             event.run(next);
         }
 
+        // 将死
+        GameEvent last = events.length == 0 ? null : events[events.length - 1];
+        if (last instanceof SideSwitchEvent && !Check.hasLegalMove(next)) {
+            last = new GameEndedEvent(last.getGame(), last.getSeq() + 1, board.currentSide);
+            events = Arrays.copyOf(events, events.length + 1);
+            events[events.length - 1] = last;
+        }
+
         saveTail(sf, id, cursor, events);
+        if (last instanceof GameEndedEvent) last.getGame().setFinished(true);
         gameEvents.subList(cursor, gameEvents.size()).clear();
         gameEvents.addAll(List.of(events));
         cursor = gameEvents.size();
@@ -166,12 +190,14 @@ public class GameEventStream {
     private void saveTail(SessionFactory sf, long id, int start, GameEvent... events) {
         sf.fromTransaction(session -> {
             Game game = session.find(Game.class, id);
+            if (game.isFinished() && events.length > 0) throw new IllegalStateException("对局已结束");
 
             deleteTail(session, start);
 
             for (GameEvent event : events) {
                 event.persist(session);
             }
+            game.setFinished(events.length > 0 && events[events.length - 1] instanceof GameEndedEvent);
 
             return game.markSaved();
         });

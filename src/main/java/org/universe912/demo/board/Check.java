@@ -45,6 +45,25 @@ public final class Check {
         return CheckSignal.ACCEPTED;
     }
 
+    public static boolean hasLegalMove(Board board) {
+        for (int row = 0; row < Board.ROW_COUNT; row++) {
+            for (int col = 0; col < Board.COLUMN_COUNT; col++) {
+                Piece piece = board.pieceAt(row, col).orElse(null);
+                if (piece == null || piece.pieceSide() != board.currentSide) continue;
+
+                for (int x = 0; x < Board.ROW_COUNT; x++) {
+                    for (int y = 0; y < Board.COLUMN_COUNT; y++) {
+                        if (row == x && col == y) continue;
+                        if (checkMove(board, new Displacement(row, col, x, y)) == CheckSignal.ACCEPTED) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     static boolean checkChariotMove(Board board, Displacement displacement) {
         return hasValidEndpoints(board, displacement)
                 && displacement.isOrthogonal()
