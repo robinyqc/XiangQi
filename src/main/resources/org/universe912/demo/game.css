@@ -23,19 +23,33 @@
     -fx-spacing: 18;
     -fx-padding: 20 44 20 10;
 }
-.side-panel {
+#sidePanel {
     -fx-min-width: 248;
+    -fx-spacing: 14;
+}
+.side-panel {
     -fx-padding: 13;
     -fx-spacing: 16;
 }
-.turn {
-    -fx-padding: 0 6;
+.turn-card {
+    -fx-background-color: -ink;
+    -fx-padding: 16;
     -fx-spacing: 10;
-    -fx-font-size: 19px;
+}
+.turn-card:red {
+    -fx-background-color: -accent;
+}
+.turn {
+    -fx-spacing: 8;
+}
+#currentSideView {
+    -fx-text-fill: -surface;
+    -fx-font-size: 20px;
     -fx-font-weight: bold;
 }
-#currentSideView:red {
-    -fx-text-fill: -accent;
+#roundNumber {
+    -fx-text-fill: -surface;
+    -fx-font-size: 15px;
 }
 .score {
     -fx-padding: 0 2;

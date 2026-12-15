@@ -40,6 +40,7 @@ public class GameController {
     @FXML private StackPane board;
     @FXML private BoardController boardController;
     @FXML private Label username;
+    @FXML private VBox turnCard;
     @FXML private Label roundNumber;
     @FXML private Label currentSideView;
     @FXML private TableView<Round> notationView;
@@ -91,9 +92,9 @@ public class GameController {
     private void updateTurn() {
         resetCopyFeedback();
         boolean red = boardController.getBoard().currentSide == Side.RED;
+        turnCard.pseudoClassStateChanged(PseudoClass.getPseudoClass("red"), red);
         roundNumber.setText("第 " + (moveCount / 2 + 1) + " 回合");
         currentSideView.setText(red ? "红方行棋" : "黑方行棋");
-        currentSideView.pseudoClassStateChanged(PseudoClass.getPseudoClass("red"), red);
         btnUndo.setDisable(moveCount == 0);
         scrollToLastRound();
     }
