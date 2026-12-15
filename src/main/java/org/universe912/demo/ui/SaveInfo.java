@@ -12,7 +12,6 @@ import org.universe912.demo.match.gameevent.GameEndedEvent;
 import org.universe912.demo.match.gameevent.content.GameEndedEventContent;
 import org.universe912.demo.match.gameevent.proto.GameEvent;
 
-// TODO: SaveInfo
 public class SaveInfo {
     private String name;
     private long id;

@@ -4,8 +4,6 @@
 
 一个使用 Maven 和 JavaFX 构建的 Java 21 桌面应用。
 
-Maven~JFX结构搭建由 AI 生成。
-
 ## 环境要求
 
 - JDK 21 或更高版本

@@ -217,18 +217,6 @@ public class GameController {
     }
 
     @FXML
-    void applyTie() {
-        Alert confirmBox = new Alert(AlertType.CONFIRMATION);
-        confirmBox.setTitle("和棋");
-        confirmBox.setContentText("确认和棋？");
-        confirmBox.showAndWait().ifPresent(button -> {
-            if (button == ButtonType.OK) {
-                // TODO: 处理和棋
-            }
-        });
-    }
-
-    @FXML
     void undo() {
         boardController.undo();
         showMoves(boardController.getGameEventStream().moves());
@@ -289,13 +277,5 @@ public class GameController {
     @FXML
     private void returnGameBar() {
         onReturnHome.run();
-    }
-
-    @FXML private void rewind() {
-        // TODO: 回看一步
-    }
-
-    @FXML private void recover() {
-        // TODO: 恢复一步
     }
 }

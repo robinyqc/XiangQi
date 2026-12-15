@@ -204,7 +204,6 @@ public final class BoardController {
 
     private void addPieceAt(CellView cell, Piece piece) {
         if (containsPiece(cell)) {
-            // TODO: 可以log或throw
             System.err.println("在一个有棋子的地方放置棋子");
         }
         cell.getChildren().add(new PieceView(cell, piece));
@@ -212,7 +211,7 @@ public final class BoardController {
 
     private void deletePieceAt(CellView cell) {
         if (!containsPiece(cell)) {
-            // TODO: 可以log/throw
+            System.err.println("删了个滚木");
         }
         cell.getChildren().clear();
     }
@@ -288,7 +287,7 @@ public final class BoardController {
                     else if (selectedCell != cell) {
                         switch (moveTo(cell)) {
                             case WRONG_CAP_SIDE -> select(cell);
-                            case WRONG_MOV_SIDE-> {/*TODO: 可以抛出一些异常 */}
+                            case WRONG_MOV_SIDE-> {/* 啥都不做 */}
                             case ACCEPTED->clearSelection();
                             default-> {/* ILLEGAL_MOVE 啥都不做 */}
                         }
