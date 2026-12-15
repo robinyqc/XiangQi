@@ -10,6 +10,7 @@ import org.universe912.demo.board.Check;
 import org.universe912.demo.board.CheckSignal;
 import org.universe912.demo.board.Displacement;
 import org.universe912.demo.board.Piece;
+import org.universe912.demo.board.PieceType;
 import org.universe912.demo.board.Position;
 import org.universe912.demo.match.Game;
 import org.universe912.demo.match.gameevent.ChessDiedEvent;
@@ -21,6 +22,7 @@ import org.universe912.demo.match.gameevent.proto.GameEventStream;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.NumberBinding;
+import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.geometry.VPos;
@@ -58,13 +60,15 @@ public final class BoardController {
     private Game game;
     private GameEventStream gameEventStream;
 
+    private boolean rewound = false;
+
     public void setGame(Game game) {
-        clearSelection();
         GameEventStream stream = GameEventStream.load(XiangQiApplication.sf, game.getId());
         board = stream.replay();
         this.game = game;
         this.gameEventStream = stream;
         render();
+        clearSelection();
     }
 
     public Game getGame() {
@@ -137,6 +141,19 @@ public final class BoardController {
         return board;
     }
 
+    public void rewind(boolean rewound) {
+        this.rewound = rewound;
+
+        if (rewound == true) {
+            board = gameEventStream.replay();
+        }
+
+        boardSurface.pseudoClassStateChanged(
+            PseudoClass.getPseudoClass("rewind"), 
+            rewound
+        );
+    }
+
     private CellView selectedCell;
 
     private void clearSelection() {
@@ -150,9 +167,24 @@ public final class BoardController {
     }
 
     @FXML private void updateHints() {
+        // 将军
+        boolean generalCheck = false;
+        if (Check.isGeneralInCheck(board, board.currentSide)) {
+            generalCheck = true;
+        }
+
         for (CellView[] row : cells) {
             for (CellView cell : row) {
-                cell.getStyleClass().removeAll("selected", "legal", "capture");
+                cell.getStyleClass().removeAll("selected", "legal", "capture", "in-check");
+
+                if (generalCheck) {
+                    Piece piece = board.pieceAt(cell.getPosition()).orElse(null);
+
+                    if (piece != null && piece.pieceType() == PieceType.GENERAL && piece.pieceSide() == board.currentSide) {
+                        cell.getStyleClass().add("in-check");
+                    }
+                }
+                
                 if (selectedCell == null) continue;
                 if (cell == selectedCell) {
                     cell.getStyleClass().add("selected");
@@ -244,6 +276,7 @@ public final class BoardController {
                 cell.setPickOnBounds(true);
                 cell.setOnMouseClicked(e -> {
                     if (game.isFinished()) return;
+                    if (rewound) return;
                     if (selectedCell == null) {
                         if (!containsPiece(cell)) {
                             return ;
@@ -437,5 +470,19 @@ public final class BoardController {
 
     private static double clamp(double value, double minimum, double maximum) {
         return Math.max(minimum, Math.min(maximum, value));
+    }
+
+    public void stepForward() {
+        gameEventStream.stepForwardUntilBlockingEvent(board);
+
+        render();
+        updateHints();
+    }
+
+    public void stepBackward() {
+        gameEventStream.stepBackwardUntilBlockingEvent(board);
+
+        render();
+        updateHints();
     }
 }

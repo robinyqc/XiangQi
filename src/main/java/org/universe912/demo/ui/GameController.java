@@ -52,10 +52,25 @@ public class GameController {
     @FXML private Button btnExport;
 
     @FXML private Button btnRewind;
-    @FXML private Button btnRecover;
+    @FXML private Button btnStepForward;
+    @FXML private Button btnStepBackward;
 
     private final PauseTransition copyFeedback = new PauseTransition(Duration.seconds(2));
     private int moveCount;
+
+    private boolean rewound = false;
+
+
+    @FXML
+    private void switchRewind() {
+        rewound = !rewound;
+        boardController.rewind(rewound);
+
+        btnStepBackward.setVisible(rewound);
+        btnStepForward.setVisible(rewound);
+        btnSurrender.setVisible(!rewound);
+        btnUndo.setVisible(!rewound);
+    }
 
     @FXML
     private void initialize() {
@@ -128,6 +143,16 @@ public class GameController {
     public void onMove(String notation) {
         appendMove(notation);
         updateTurn();
+    }
+
+    @FXML
+    void stepForward() {
+        boardController.stepForward();
+    }
+
+    @FXML
+    void stepBackward() {
+        boardController.stepBackward();
     }
 
     private void appendMove(String notation) {

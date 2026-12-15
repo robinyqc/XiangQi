@@ -31,7 +31,7 @@
 }
 
 #cellGrid .legal {
-    /* 用同位置的色标画实心圆点，保留整格的点击范围。 */
+    /* 实心 */
     -fx-background-color: radial-gradient(center 50% 50%, radius 50%,
             -move 18%, -surface 18%, -surface 23%, transparent 23%);
 }
@@ -40,4 +40,16 @@
     -fx-background-color: -move;
     -fx-background-insets: 2;
     -fx-background-radius: 50%;
+}
+
+/* 将军 */
+#cellGrid .in-check {
+    -fx-background-color: #ffcc00;
+    -fx-background-insets: 2;
+    -fx-background-radius: 50%;
+}
+
+/* 回放 */
+#boardSurface:rewind {
+    -fx-background-color: #cbdde8;
 }

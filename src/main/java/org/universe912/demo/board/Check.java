@@ -218,7 +218,7 @@ public final class Check {
         };
     }
 
-    private static boolean isGeneralInCheck(Board board, Side side) {
+    public static boolean isGeneralInCheck(Board board, Side side) {
         Optional<Position> general = findGeneral(board, side);
         if (general.isEmpty()) {
             return false;
