@@ -30,6 +30,19 @@ public class LoginController {
 
     private boolean isLogin = true;
 
+    @FXML void initialize() {
+        usernameField.textProperty().addListener((obs, oldval, newval) -> {
+            if (isLogin) {
+                if (newval.isEmpty()) {
+                    btnLogin.setText("游客登录");
+                }
+                else {
+                    btnLogin.setText("登录");
+                }
+            }
+        });
+    }
+
     @FXML
     private void switchToLogin(MouseEvent event) {
         errorInfo.setVisible(false);
@@ -39,15 +52,12 @@ public class LoginController {
         confirmHBox.setVisible(false);
         confirmHBox.setManaged(false);
         isLogin = true;
-        btnLogin.setText("游客登录");
-        usernameField.textProperty().addListener((obs, oldval, newval) -> {
-            if (newval.isEmpty()) {
-                btnLogin.setText("游客登录");
-            }
-            else {
-                btnLogin.setText("登录");
-            }
-        });
+        if (usernameField.getText().isEmpty()) {
+            btnLogin.setText("游客登录");
+        }
+        else {
+            btnLogin.setText("登录");
+        }
     }
 
     @FXML
