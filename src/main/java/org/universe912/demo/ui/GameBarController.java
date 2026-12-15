@@ -210,7 +210,6 @@ public class GameBarController {
         }
     }
 
-    // 调用这个函数的时候已经保证了已选存档。
     @FXML private void confirmNewName() {
         String newName = newNameField.getText();
         if (newName == null || newName.isEmpty()) {

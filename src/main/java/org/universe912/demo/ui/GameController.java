@@ -185,7 +185,6 @@ public class GameController {
 
     public void onMove(String notation) {
         var stream = boardController.getGameEventStream();
-        // 从回看位置续走时，原来的后续着法已被替换。
         if (stream.appliedMoveCount() != moveCount + 1) {
             showMoves(stream.moves());
             return;
@@ -268,7 +267,7 @@ public class GameController {
             var content = new ClipboardContent();
             content.putString(GameSave.exportToString(XiangQiApplication.sf, boardController.getGame()));
             if (!Clipboard.getSystemClipboard().setContent(content)) {
-                throw new IllegalStateException("无法写入剪贴板，请重试。");
+                throw new IllegalStateException("无法写入剪贴板，请重试");
             }
             btnExport.setText("存档已复制");
             copyFeedback.playFromStart();
@@ -277,7 +276,7 @@ public class GameController {
             var alert = new Alert(AlertType.ERROR);
             alert.initOwner(playArea.getScene().getWindow());
             alert.setHeaderText("复制存档码失败");
-            alert.setContentText("请确认剪贴板可用后重试。");
+            alert.setContentText("请确认剪贴板可用后重试");
             alert.showAndWait();
         }
     }

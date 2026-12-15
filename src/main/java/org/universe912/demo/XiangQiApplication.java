@@ -144,15 +144,15 @@ final class AppFlow {
         try {
             String code = Clipboard.getSystemClipboard().getString();
             if (code == null || code.isBlank()) {
-                showImportError("剪贴板里没有文字，请先复制存档码。");
+                showImportError("剪贴板里没有文字，请先复制存档码");
                 return;
             }
             game = GameSave.importFromString(sf, currentUser, code);
         } catch (IllegalArgumentException e) {
-            showImportError("存档码无效或不完整，请重新复制。");
+            showImportError("存档码无效或不完整，请重新复制");
             return;
         } catch (RuntimeException e) {
-            showImportError("无法读取剪贴板或保存对局，请重试。");
+            showImportError("无法读取剪贴板或保存对局，请重试");
             return;
         }
         openBoard(game);

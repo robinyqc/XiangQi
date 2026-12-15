@@ -190,7 +190,7 @@ public record GameSave(
                     return false;
                 }
 
-                // 校验吃子时保留目标棋子，走棋后再覆盖它。
+                // 校验吃子时保留目标棋子，后覆盖
                 var target = move.move().target();
                 var captured = board.pieceAt(target)
                         .map(piece -> new ChessDiedEventContent(target, piece.pieceType(), piece.pieceSide()))
